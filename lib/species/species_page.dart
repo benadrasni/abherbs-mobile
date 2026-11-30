@@ -696,7 +696,7 @@ class _GuideSpeciesPageState extends State<GuideSpeciesPage> {
     final range = guideFloweringRange(
       species.floweringFrom,
       species.floweringTo,
-      (month) => DateFormat.MMMM(locale).format(DateTime(2000, month)),
+      (month) => guideMonthName(locale, month),
     );
     final window = GuideWindow.of(context);
     final size = MediaQuery.sizeOf(context);
@@ -1720,7 +1720,12 @@ class _Facts extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = GuideColors.of(context);
     final strings = S.of(context);
-    final height = guideHeightText(species.heightFrom, species.heightTo);
+    final height = guideHeightText(
+      species.heightFrom,
+      species.heightTo,
+      centimeters: (low, high) => strings.guide_height_cm(low, high),
+      meters: (low, high) => strings.guide_height_m(low, high),
+    );
     final toxicity = guideCap(guideToxicityClassLabel(
       toxicityClass: species.toxicityClass,
       poisonous: strings.toxicity1,
@@ -1791,8 +1796,7 @@ class _Facts extends StatelessWidget {
                               m,
                             ),
                             now: m == month,
-                            letter: DateFormat('MMMMM', locale)
-                                .format(DateTime(2000, m)),
+                            letter: guideNarrowMonth(locale, m),
                           )),
                         ],
                       ],

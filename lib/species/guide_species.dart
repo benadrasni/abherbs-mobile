@@ -2,6 +2,7 @@ import 'package:abherbs_flutter/data/guide_results.dart';
 import 'package:abherbs_flutter/data/plant_translation.dart';
 import 'package:abherbs_flutter/data/utils.dart';
 import 'package:abherbs_flutter/seen/observation.dart';
+import 'package:intl/intl.dart';
 
 const guideSpeciesRankLimit = 7;
 
@@ -444,16 +445,44 @@ String? guideTaxonVernacular(dynamic raw, String latin) {
   return null;
 }
 
-String guideHeightText(int from, int to) {
+String guideHeightText(
+  int from,
+  int to, {
+  String Function(String low, String high)? centimeters,
+  String Function(String low, String high)? meters,
+}) {
   if (from <= 0 && to <= 0) return '';
   final lo = from <= to ? from : to;
   final hi = from <= to ? to : from;
   final low = lo < 0 ? 0 : lo;
   final high = hi < 0 ? 0 : hi;
-  if (high >= 100) {
-    return '${_meters(low)}–${_meters(high)} m';
-  }
-  return '$low–$high cm';
+  final cm = centimeters ?? _heightCentimeters;
+  final m = meters ?? _heightMeters;
+  if (high >= 100) return m(_meters(low), _meters(high));
+  return cm('$low', '$high');
+}
+
+String _heightCentimeters(String low, String high) => '$low–$high cm';
+
+String _heightMeters(String low, String high) => '$low–$high m';
+
+/// Standalone month name. Lithuanian keeps the genitive, so the label
+/// "Žydi vasario–rugsėjo mėn." stays grammatical.
+String guideMonthName(String locale, int month) {
+  final symbols = DateFormat.yMd(locale).dateSymbols;
+  final names = _lithuanian(locale) ? symbols.MONTHS : symbols.STANDALONEMONTHS;
+  return names[month - 1];
+}
+
+/// Narrow month letter for the year strip. Standalone, so Polish and
+/// Ukrainian use the capital form.
+String guideNarrowMonth(String locale, int month) {
+  return DateFormat.yMd(locale).dateSymbols.STANDALONENARROWMONTHS[month - 1];
+}
+
+bool _lithuanian(String locale) {
+  final tag = locale.replaceAll('-', '_').toLowerCase();
+  return tag == 'lt' || tag.startsWith('lt_');
 }
 
 String guideFloweringRange(

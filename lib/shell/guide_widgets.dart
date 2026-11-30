@@ -119,6 +119,8 @@ class GuideWordmark extends StatelessWidget {
               color: colors.madder,
             ),
           ),
+          if (S.of(context).guide_brand_tail.isNotEmpty)
+            TextSpan(text: S.of(context).guide_brand_tail),
         ],
       ),
     );

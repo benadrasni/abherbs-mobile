@@ -48,6 +48,78 @@ void main() {
     expect(guideHeightText(0, 0), isEmpty);
   });
 
+  test('height units and flowering months follow the locale', () async {
+    await initializeDateFormatting('pl');
+    await initializeDateFormatting('lt');
+    await initializeDateFormatting('ru');
+    await initializeDateFormatting('fi');
+    await initializeDateFormatting('uk');
+    await initializeDateFormatting('he');
+    await initializeDateFormatting('en');
+    expect(guideMonthName('pl_PL', 2), 'luty');
+    expect(guideMonthName('pl_PL', 9), 'wrzesień');
+    expect(guideMonthName('ru_RU', 2), 'февраль');
+    expect(guideMonthName('fi_FI', 2), 'helmikuu');
+    expect(guideMonthName('lt_LT', 2), 'vasario');
+    expect(guideMonthName('lt_LT', 9), 'rugsėjo');
+    expect(guideNarrowMonth('pl_PL', 2), 'L');
+    expect(guideNarrowMonth('uk_UA', 2), 'Л');
+    expect(guideNarrowMonth('en', 1), 'J');
+    expect(guideNarrowMonth('he', 2), '2');
+
+    final ru = await S.load(const Locale('ru', 'RU'));
+    expect(
+      guideHeightText(
+        20,
+        80,
+        centimeters: (low, high) => ru.guide_height_cm(low, high),
+        meters: (low, high) => ru.guide_height_m(low, high),
+      ),
+      '20–80 см',
+    );
+    expect(
+      guideHeightText(
+        150,
+        180,
+        centimeters: (low, high) => ru.guide_height_cm(low, high),
+        meters: (low, high) => ru.guide_height_m(low, high),
+      ),
+      '1.5–1.8 м',
+    );
+    final he = await S.load(const Locale('he', 'IL'));
+    expect(
+      guideHeightText(
+        20,
+        80,
+        centimeters: (low, high) => he.guide_height_cm(low, high),
+        meters: (low, high) => he.guide_height_m(low, high),
+      ),
+      '20–80 ס״מ',
+    );
+    final hi = await S.load(const Locale('hi', 'IN'));
+    expect(
+      guideHeightText(
+        20,
+        80,
+        centimeters: (low, high) => hi.guide_height_cm(low, high),
+        meters: (low, high) => hi.guide_height_m(low, high),
+      ),
+      '20–80 सेमी',
+    );
+    final ar = await S.load(const Locale('ar', 'EG'));
+    expect(
+      guideHeightText(
+        300,
+        2000,
+        centimeters: (low, high) => ar.guide_height_cm(low, high),
+        meters: (low, high) => ar.guide_height_m(low, high),
+      ),
+      '3–20 م',
+    );
+    final lt = await S.load(const Locale('lt', 'LT'));
+    expect(lt.guide_flowers('vasario–rugsėjo'), 'Žydi vasario–rugsėjo mėn.');
+  });
+
   test('toxicity class is poisonous, slight, or none recorded', () {
     expect(guideToxicityClass(1), 1);
     expect(guideToxicityClass(2.0), 2);
