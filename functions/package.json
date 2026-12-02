@@ -15,7 +15,10 @@
   },
   "overrides": {
     "uuid": "^11.1.1",
-    "body-parser": "^2.4.0"
+    "body-parser": "^2.4.0",
+    "websocket-driver": "^0.8.3",
+    "cross-spawn": "^7.1.2",
+    "fast-xml-parser": "^5.12.1"
   },
   "devDependencies": {
     "@types/node": "^22.0.0",
