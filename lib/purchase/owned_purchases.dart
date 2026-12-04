@@ -1,7 +1,5 @@
-import 'package:abherbs_flutter/person/authentication.dart';
 import 'package:abherbs_flutter/data/prefs.dart';
 import 'package:abherbs_flutter/data/utils.dart';
-import 'package:firebase_database/firebase_database.dart';
 import 'package:flutter/foundation.dart';
 
 /// Product ids stored for an account. A list and the Realtime Database map
@@ -42,11 +40,9 @@ bool samePurchaseIds(Iterable<String> a, Iterable<String> b) {
 
 Future<void>? _pending;
 
-/// Remembers store product ids on this phone and, for the signed-in account,
-/// merges them into `users/{uid}/purchases`. That list is this phone's own
-/// store record. Unlimited names come from checked entitlements. Existing ids
-/// stay. The account is read when the write runs, so a purchase that arrives
-/// during sign-in still attaches.
+/// Remembers store product ids on this phone. That list is this phone's own
+/// store record; account grants come from checked `users/{uid}/entitlements`.
+/// Existing ids stay.
 Future<void> rememberStorePurchases(Iterable<String> productIds) {
   final ids = <String>[
     for (final id in productIds)
@@ -66,14 +62,4 @@ Future<void> _remember(List<String> add) async {
   if (!samePurchaseIds(next, local)) {
     await Prefs.setStringList(keyPurchases, next);
   }
-  final uid = Auth.appUser?.uid;
-  if (uid == null || uid.isEmpty || next.isEmpty) return;
-  final ref = usersReference.child(uid).child(firebaseAttributePurchases);
-  await ref.runTransaction((Object? current) {
-    final merged = mergePurchaseIds(current, next);
-    if (samePurchaseIds(merged, purchaseIdsOf(current))) {
-      return Transaction.abort();
-    }
-    return Transaction.success(merged);
-  });
 }

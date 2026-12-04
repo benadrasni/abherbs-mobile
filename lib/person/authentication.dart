@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:abherbs_flutter/purchase/account_entitlements.dart';
-import 'package:abherbs_flutter/purchase/owned_purchases.dart';
 import 'package:abherbs_flutter/data/guide_sync.dart';
 import 'package:abherbs_flutter/data/prefs.dart';
 import 'package:abherbs_flutter/purchase/purchases.dart';
@@ -229,24 +228,12 @@ class Auth {
         )) {
           applyAccountEntitlements(entitlements);
           final revoked = revokedEntitlementIds(entitlements).toSet();
-          unawaited(() async {
-            await forgetRevokedPurchases(revoked);
-            if (gen != _accountGen || appUser?.uid != uid) return;
-            final purchases = await Prefs.getStringListF(keyPurchases, []);
-            if (purchases.isEmpty) return;
-            await rememberStorePurchases(purchases);
-          }());
+          unawaited(forgetRevokedPurchases(revoked));
         }
       } else {
         Purchases.hasOldVersion = false;
         credits = 0;
         Purchases.clearAccountProducts();
-        unawaited(Prefs.getStringListF(keyPurchases, []).then((purchases) {
-          if (gen != _accountGen || purchases.isEmpty || appUser?.uid != uid) {
-            return Future<void>.value();
-          }
-          return rememberStorePurchases(purchases);
-        }));
       }
       unawaited(Prefs.setBool(keyOldVersion, Purchases.hasOldVersion));
       unawaited(Prefs.getStringF(keyToken).then((token) {

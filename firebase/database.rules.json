@@ -57,8 +57,8 @@
     "observations": {
       "by users": {
         "$uid": {
-          ".read": "auth != null && auth.token.firebase.sign_in_provider != 'anonymous' && auth.uid == $uid",
-          ".write": "auth != null && auth.token.firebase.sign_in_provider != 'anonymous' && auth.uid == $uid",
+          ".read": "auth != null && auth.uid == $uid",
+          ".write": "auth != null && auth.uid == $uid",
           "by date": {
             "list": {
               ".indexOn": ["status", "order"]

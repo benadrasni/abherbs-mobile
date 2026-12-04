@@ -6,7 +6,6 @@ import 'package:abherbs_flutter/purchase/purchases.dart';
 import 'package:abherbs_flutter/offline/offline.dart';
 import 'package:abherbs_flutter/person/authentication.dart';
 import 'package:abherbs_flutter/data/utils.dart';
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_storage/firebase_storage.dart';
 import 'package:flutter/foundation.dart';
 import 'package:path_provider/path_provider.dart';
@@ -129,16 +128,6 @@ void skipGuidePrivatePhoto(String id) {
   if (id.isNotEmpty) _skipped.add(id);
 }
 
-User? _notebookUser() {
-  final signedIn = Auth.appUser;
-  if (signedIn != null) return signedIn;
-  try {
-    return Auth.guestUser;
-  } catch (_) {
-    return null;
-  }
-}
-
 FirebaseStorage _bucket() {
   return FirebaseStorage.instanceFor(bucket: storageBucket);
 }
@@ -147,7 +136,7 @@ FirebaseStorage _bucket() {
 /// signed-in account. A missing object is remembered until the notebook
 /// changes. A lapsed plan still downloads what was stored.
 Future<File?> fetchGuidePrivatePhoto(String path) async {
-  final uid = _notebookUser()?.uid;
+  final uid = Auth.appUser?.uid;
   if (uid == null) return null;
   final object = guidePrivateObjectPath(path, uid);
   if (object == null || _absent.contains(path)) return null;
@@ -205,14 +194,14 @@ void clearPendingPrivatePhotos() {
 /// by another, so a save during the catch-up is not missed.
 Future<void> syncGuidePrivatePhotos({String? onlyId}) async {
   if (!Purchases.syncsSeenPhotos()) return;
-  if (_notebookUser()?.uid == null) return;
+  if (Auth.appUser?.uid == null) return;
   _pending.add(onlyId);
   if (_running) return;
   _running = true;
   try {
     while (_pending.isNotEmpty) {
       if (!Purchases.syncsSeenPhotos()) return;
-      final uid = _notebookUser()?.uid;
+      final uid = Auth.appUser?.uid;
       if (uid == null) return;
       final ids = Set<String?>.of(_pending);
       _pending.clear();
@@ -344,7 +333,7 @@ Future<void> _markCloud(String uid, String id, String plant) async {
 /// Removes the private objects for these photo paths. The public Sighting
 /// file, when there is one, stays.
 Future<void> deleteGuidePrivatePhotos(Iterable<String> paths) async {
-  final uid = _notebookUser()?.uid;
+  final uid = Auth.appUser?.uid;
   if (uid == null) return;
   for (final path in paths) {
     _putDone.remove(path);
