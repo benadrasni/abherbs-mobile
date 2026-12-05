@@ -268,6 +268,8 @@ test('granting then releasing deactivates the proof, clears account state, and a
   const account = (db.tree.users as Record<string, Record<string, unknown>> | undefined)?.[uid];
   assert.equal(account?.entitlements, undefined);
   assert.equal(account?.proof_keys, undefined);
+  const userProofKeys = db.tree.user_proof_keys as Record<string, unknown> | undefined;
+  assert.equal(userProofKeys?.[uid], undefined);
   const accounts = db.tree.store_accounts as Record<string, unknown> | undefined;
   assert.equal(accounts?.[token], undefined);
 
@@ -356,6 +358,35 @@ test('replaying a pre-refund JWS cannot restore a revoked one-time purchase or s
     true,
   );
   assert.deepEqual(await grantPurchase(db, uid, subFirst, now + 1000), { error: 'invalid' });
+
+  // An older/equal-signedDate or undated App Store transaction with a later expiry cannot un-revoke.
+  assert.deepEqual(
+    await grantPurchase(
+      db,
+      uid,
+      { ...subFirst, signedDate: now - 10_000, expiresAt: now + 300_000_000 },
+      now + 1000,
+    ),
+    { error: 'invalid' },
+  );
+  assert.deepEqual(
+    await grantPurchase(
+      db,
+      uid,
+      { ...subFirst, signedDate: now, expiresAt: now + 300_000_000 },
+      now + 1000,
+    ),
+    { error: 'invalid' },
+  );
+  assert.deepEqual(
+    await grantPurchase(
+      db,
+      uid,
+      { ...subFirst, signedDate: null, expiresAt: now + 300_000_000 },
+      now + 1000,
+    ),
+    { error: 'invalid' },
+  );
 
   const renewed = await grantPurchase(
     db,

@@ -5,6 +5,7 @@ import {
   isPlant,
   meterCounts,
   releaseAnonymousFree,
+  releaseCall,
   releaseName,
   rememberPhoto,
   reserveCall,
@@ -122,6 +123,19 @@ test('the lifetime ceiling asks an anonymous account to sign in', () => {
   state = reserved(reserveCall(state, noon + 10_000, 'b', anonymous));
   assert.deepEqual(reserveCall(state, noon + 20_000, 'c', anonymous), { refusal: 'sign-in' });
   assert.ok('state' in reserveCall(state, noon + 20_000, 'c', { ...anonymous, lifetimeCeiling: undefined }));
+});
+
+test('releasing a failed or capped call restores dayCalls and totalCalls', () => {
+  const anonymous = { ...limits, dailyCeiling: 15, lifetimeCeiling: 3 };
+  let state: QuotaState | null = null;
+  state = reserved(reserveCall(state, noon, 'a', anonymous));
+  assert.equal(state.totalCalls, 1);
+  assert.equal(state.dayCalls, 1);
+  state = releaseCall(state);
+  assert.equal(state.totalCalls, 0);
+  assert.equal(state.dayCalls, 0);
+  assert.equal(state.lastCallAt, noon);
+  assert.equal(releaseCall(null).totalCalls, undefined);
 });
 
 test('the shared anonymous slot stops at the day ceiling', () => {

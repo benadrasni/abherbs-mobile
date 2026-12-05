@@ -161,15 +161,20 @@ export function planGrant(input: {
       if (!input.purchase.subscription) {
         return { error: 'invalid' };
       }
-      const newerSigned =
-        existing.signedDate != null &&
-        input.purchase.signedDate != null &&
-        input.purchase.signedDate > existing.signedDate;
-      const laterExpiry =
-        input.purchase.expiresAt != null &&
-        (existing.expiresAt == null || input.purchase.expiresAt > existing.expiresAt);
-      if (!newerSigned && !laterExpiry) {
-        return { error: 'invalid' };
+      if (existing.store === 'app_store') {
+        const newerSigned =
+          input.purchase.signedDate != null &&
+          input.purchase.signedDate > (existing.signedDate ?? existing.updatedAt);
+        if (!newerSigned) {
+          return { error: 'invalid' };
+        }
+      } else {
+        const laterExpiry =
+          input.purchase.expiresAt != null &&
+          (existing.expiresAt == null || input.purchase.expiresAt > existing.expiresAt);
+        if (!laterExpiry) {
+          return { error: 'invalid' };
+        }
       }
     }
   }
@@ -187,13 +192,17 @@ export function planGrant(input: {
       value: proofRecord(input.uid, input.purchase, active, input.now, previousSignedDate),
     },
     {
-      path: `users/${input.uid}/proof_keys/${key}`,
+      path: `user_proof_keys/${input.uid}/${key}`,
       value: true,
     },
   ];
   if (existing && existing.uid !== input.uid) {
     writes.push({
       path: `users/${existing.uid}/entitlements/products/${existing.productId}`,
+      value: null,
+    });
+    writes.push({
+      path: `user_proof_keys/${existing.uid}/${key}`,
       value: null,
     });
     writes.push({

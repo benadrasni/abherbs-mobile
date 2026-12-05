@@ -2,6 +2,9 @@ import 'package:abherbs_flutter/data/utils.dart';
 import 'package:in_app_purchase/in_app_purchase.dart';
 import 'package:in_app_purchase_android/billing_client_wrappers.dart';
 import 'package:in_app_purchase_android/in_app_purchase_android.dart';
+import 'package:in_app_purchase_storekit/in_app_purchase_storekit.dart';
+import 'package:in_app_purchase_storekit/store_kit_2_wrappers.dart';
+import 'package:in_app_purchase_storekit/store_kit_wrappers.dart';
 
 enum GuideFieldGuidePlan { yearly, monthly }
 
@@ -318,10 +321,58 @@ GuideFieldGuideCandidate _candidate(ProductDetails product) {
       }
     }
   }
+  if (product is AppStoreProductDetails) {
+    final intro = product.skProduct.introductoryPrice;
+    final trial = intro != null &&
+        intro.paymentMode == SKProductDiscountPaymentMode.freeTrail;
+    return GuideFieldGuideCandidate(
+      recurringPrice: product.price,
+      recurringRaw: product.rawPrice,
+      period: _skPeriod(product.skProduct.subscriptionPeriod),
+      trial: trial,
+    );
+  }
+  if (product is AppStoreProduct2Details) {
+    final sub = product.sk2Product.subscription;
+    final trial = sub?.promotionalOffers.any(
+          (offer) =>
+              offer.type == SK2SubscriptionOfferType.introductory &&
+              offer.paymentMode == SK2SubscriptionOfferPaymentMode.freeTrial,
+        ) ??
+        false;
+    return GuideFieldGuideCandidate(
+      recurringPrice: product.price,
+      recurringRaw: product.rawPrice,
+      period: _sk2Period(sub?.subscriptionPeriod),
+      trial: trial,
+    );
+  }
   final free = product.rawPrice == 0 && product.price.trim().isNotEmpty;
   return GuideFieldGuideCandidate(
     recurringPrice: product.price,
     recurringRaw: product.rawPrice,
     trial: free,
   );
+}
+
+String? _skPeriod(SKProductSubscriptionPeriodWrapper? period) {
+  if (period == null || period.numberOfUnits <= 0) return null;
+  final suffix = switch (period.unit) {
+    SKSubscriptionPeriodUnit.day => 'D',
+    SKSubscriptionPeriodUnit.week => 'W',
+    SKSubscriptionPeriodUnit.month => 'M',
+    SKSubscriptionPeriodUnit.year => 'Y',
+  };
+  return 'P${period.numberOfUnits}$suffix';
+}
+
+String? _sk2Period(SK2SubscriptionPeriod? period) {
+  if (period == null || period.value <= 0) return null;
+  final suffix = switch (period.unit) {
+    SK2SubscriptionPeriodUnit.day => 'D',
+    SK2SubscriptionPeriodUnit.week => 'W',
+    SK2SubscriptionPeriodUnit.month => 'M',
+    SK2SubscriptionPeriodUnit.year => 'Y',
+  };
+  return 'P${period.value}$suffix';
 }

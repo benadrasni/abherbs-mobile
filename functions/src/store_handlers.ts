@@ -112,10 +112,12 @@ export async function registerStoreAccount(db: EntitlementDb, uid: string): Prom
 
 export async function releaseStorePurchases(db: EntitlementDb, uid: string): Promise<void> {
   const keys = new Set<string>();
-  const indexed = await db.get(`users/${uid}/proof_keys`);
-  if (indexed && typeof indexed === 'object') {
-    for (const key of Object.keys(indexed as Record<string, unknown>)) {
-      if (/^[A-Za-z0-9_-]{1,128}$/.test(key)) keys.add(key);
+  for (const path of [`user_proof_keys/${uid}`, `users/${uid}/proof_keys`]) {
+    const indexed = await db.get(path);
+    if (indexed && typeof indexed === 'object') {
+      for (const key of Object.keys(indexed as Record<string, unknown>)) {
+        if (/^[A-Za-z0-9_-]{1,128}$/.test(key)) keys.add(key);
+      }
     }
   }
   const entitlements = entitlementRows(await db.get(`users/${uid}/entitlements`));
@@ -130,6 +132,7 @@ export async function releaseStorePurchases(db: EntitlementDb, uid: string): Pro
     // when this user deletes their account and restores a tokened purchase on a new one.
     await db.set(`purchase_proofs/${key}`, { ...proof, active: false, updatedAt: now });
   }
+  await db.remove(`user_proof_keys/${uid}`);
   await db.remove(`users/${uid}/proof_keys`);
   await db.remove(`users/${uid}/entitlements`);
   await db.remove(`store_accounts/${storeAccountToken(uid)}`);

@@ -137,6 +137,17 @@ export function releaseAnonymousFree(state: QuotaState | null): QuotaState {
   return { ...(state ?? {}), anonymousFreeUsed: false };
 }
 
+/**
+ * Undoes a reserved call count when Plant.id was not reached (shared daily cap)
+ * or failed before returning a result. Leaves `lastCallAt` intact for cooldown.
+ */
+export function releaseCall(state: QuotaState | null): QuotaState {
+  const next: QuotaState = { ...(state ?? {}) };
+  if ((next.dayCalls ?? 0) > 0) next.dayCalls = (next.dayCalls ?? 0) - 1;
+  if ((next.totalCalls ?? 0) > 0) next.totalCalls = (next.totalCalls ?? 0) - 1;
+  return next;
+}
+
 /** Counts one anonymous free identification against the day's shared cap. */
 export function takeSharedSlot(
   current: number | null,

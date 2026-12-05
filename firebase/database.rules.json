@@ -113,6 +113,7 @@
     "anonymous_daily": { ".read": false, ".write": false },
     "photo_name_tally": { ".read": false, ".write": false },
     "purchase_proofs": { ".read": false, ".write": false },
+    "user_proof_keys": { ".read": false, ".write": false },
     "store_accounts": { ".read": false, ".write": false },
 
     "users": {
@@ -130,7 +131,7 @@
           ".write": "auth != null && auth.token.firebase.sign_in_provider != 'anonymous' && auth.uid == $uid && !newData.exists()"
         },
         "entitlements": { ".write": false },
-        "proof_keys": { ".read": false, ".write": false },
+        "proof_keys": { ".write": false },
         "credits": {
           ".write": "auth != null && auth.token.firebase.sign_in_provider != 'anonymous' && auth.uid == $uid && !newData.exists()"
         }

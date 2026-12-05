@@ -185,14 +185,12 @@ Future<void> _deleteUserData(String uid) async {
           .child(id)
           .remove();
       if (observation.plant.isNotEmpty) {
-        try {
-          await publicObservationsReference
-              .child(firebaseObservationsByPlant)
-              .child(guideObservationPlantKey(observation.plant))
-              .child(firebaseAttributeList)
-              .child(id)
-              .remove();
-        } catch (_) {}
+        await publicObservationsReference
+            .child(firebaseObservationsByPlant)
+            .child(guideObservationPlantKey(observation.plant))
+            .child(firebaseAttributeList)
+            .child(id)
+            .remove();
       }
       final privatePaths = <String>[];
       for (final path in observation.photoPaths) {

@@ -96,6 +96,16 @@ async function readJson(response: Response, label: string): Promise<unknown> {
   }
 }
 
+function isNewerApplePurchase(candidate: VerifiedPurchase, current: VerifiedPurchase): boolean {
+  const candSigned = candidate.signedDate ?? -1;
+  const currSigned = current.signedDate ?? -1;
+  if (candSigned !== currSigned) return candSigned > currSigned;
+  const candExp = candidate.expiresAt ?? 0;
+  const currExp = current.expiresAt ?? 0;
+  if (candExp !== currExp) return candExp > currExp;
+  return candidate.revoked && !current.revoked;
+}
+
 /// Current subscription state from the App Store Server API.
 export async function fetchAppleSubscription(
   originalTransactionId: string,
@@ -133,7 +143,7 @@ export async function fetchAppleSubscription(
       const transaction = appleTransaction(payload);
       if (!transaction || transaction.originalTransactionId !== originalTransactionId) continue;
       const purchase = verifiedApple(transaction);
-      if (!best || (purchase.expiresAt ?? 0) >= (best.expiresAt ?? 0)) best = purchase;
+      if (!best || isNewerApplePurchase(purchase, best)) best = purchase;
     }
     if (!best) throw new StoreUnavailable('app store signature');
     return { status: 'verified', purchase: best };

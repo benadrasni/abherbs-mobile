@@ -40,6 +40,7 @@ import {
   isPlant,
   meterCounts,
   releaseAnonymousFree,
+  releaseCall,
   releaseName,
   rememberPhoto,
   reserveCall,
@@ -189,7 +190,9 @@ export const identifyPlant = onCall(
         return taken.value;
       });
       if (!shared.committed || !slot) {
-        await releaseFree();
+        await quotaRef.transaction((current: QuotaState | null) =>
+          releaseCall(releaseAnonymousFree(current)),
+        );
         throw new HttpsError('resource-exhausted', 'sign-in', { reason: 'sign-in' });
       }
     }
@@ -212,10 +215,12 @@ export const identifyPlant = onCall(
       if (!plantIdFinished(body)) throw new Error('Plant.id incomplete');
     } catch (error) {
       logger.error('identifyPlant: Plant.id failed', { uid, error: String(error) });
-      if (held) {
-        await quotaRef.transaction((current: QuotaState | null) => releaseName(current));
-      }
-      if (anonymous) await releaseFree();
+      await quotaRef.transaction((current: QuotaState | null) => {
+        let next = releaseCall(current);
+        if (held) next = releaseName(next);
+        if (anonymous) next = releaseAnonymousFree(next);
+        return next;
+      });
       throw new HttpsError('unavailable', 'identify-failed');
     }
 
@@ -305,12 +310,17 @@ export const admobReward = onRequest({ maxInstances: 5 }, async (req, res) => {
     .map((unit) => unit.trim())
     .filter((unit) => unit.length > 0);
   const adUnit = params.get('ad_unit') ?? '';
+  if (allowedUnits.length === 0) {
+    logger.error('admobReward: ADMOB_REWARDED_AD_UNITS is empty');
+    res.status(503).send('misconfigured');
+    return;
+  }
   if (
     !firebaseKey.test(uid) ||
     !firebaseKey.test(transaction) ||
     !Number.isFinite(rewardAmount) ||
     rewardAmount <= 0 ||
-    (allowedUnits.length > 0 && !allowedUnits.includes(adUnit))
+    !allowedUnits.includes(adUnit)
   ) {
     res.status(200).send('ignored');
     return;

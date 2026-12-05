@@ -12,6 +12,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:in_app_purchase/in_app_purchase.dart';
 import 'package:in_app_purchase_android/billing_client_wrappers.dart';
 import 'package:in_app_purchase_android/in_app_purchase_android.dart';
+import 'package:in_app_purchase_storekit/in_app_purchase_storekit.dart';
+import 'package:in_app_purchase_storekit/store_kit_2_wrappers.dart';
+import 'package:in_app_purchase_storekit/store_kit_wrappers.dart';
 
 void main() {
   tearDown(() {
@@ -685,6 +688,137 @@ void main() {
     await tester.pumpAndSettle();
     expect(signInCalls, 4);
     expect(buyCalls, 1);
+  });
+
+  test('App Store products expose introductory free trials and billing periods',
+      () {
+    final locale = SKPriceLocaleWrapper(
+      currencySymbol: r'$',
+      currencyCode: 'USD',
+      countryCode: 'US',
+    );
+    final sk1Yearly = AppStoreProductDetails.fromSKProduct(
+      SKProductWrapper(
+        productIdentifier: fieldGuideYearly,
+        localizedTitle: 'Field Guide Yearly',
+        localizedDescription: '',
+        priceLocale: locale,
+        price: '19.99',
+        subscriptionPeriod: SKProductSubscriptionPeriodWrapper(
+          numberOfUnits: 1,
+          unit: SKSubscriptionPeriodUnit.year,
+        ),
+        introductoryPrice: SKProductDiscountWrapper(
+          price: '0',
+          priceLocale: locale,
+          numberOfPeriods: 1,
+          paymentMode: SKProductDiscountPaymentMode.freeTrail,
+          subscriptionPeriod: SKProductSubscriptionPeriodWrapper(
+            numberOfUnits: 7,
+            unit: SKSubscriptionPeriodUnit.day,
+          ),
+          identifier: null,
+          type: SKProductDiscountType.introductory,
+        ),
+      ),
+    );
+    final sk1MonthlyNoTrial = AppStoreProductDetails.fromSKProduct(
+      SKProductWrapper(
+        productIdentifier: fieldGuideMonthly,
+        localizedTitle: 'Field Guide Monthly',
+        localizedDescription: '',
+        priceLocale: locale,
+        price: '2.99',
+        subscriptionPeriod: SKProductSubscriptionPeriodWrapper(
+          numberOfUnits: 1,
+          unit: SKSubscriptionPeriodUnit.month,
+        ),
+      ),
+    );
+
+    final loadedSk1 = guideFieldGuideFromStore(
+      storeAvailable: true,
+      products: [sk1Yearly, sk1MonthlyNoTrial],
+      owned: const {},
+    );
+    expect(loadedSk1.catalog.yearly.trial, isTrue);
+    expect(loadedSk1.catalog.yearly.period, 'P1Y');
+    expect(loadedSk1.catalog.yearly.price, r'$19.99');
+    expect(loadedSk1.catalog.monthly.trial, isFalse);
+    expect(loadedSk1.catalog.monthly.period, 'P1M');
+
+    final sk2Locale = SK2PriceLocale(currencyCode: 'USD', currencySymbol: r'$');
+    final sk2Yearly = AppStoreProduct2Details.fromSK2Product(
+      SK2Product(
+        id: fieldGuideYearly,
+        displayName: 'Field Guide Yearly',
+        displayPrice: r'$19.99',
+        description: '',
+        price: 19.99,
+        type: SK2ProductType.autoRenewable,
+        priceLocale: sk2Locale,
+        subscription: SK2SubscriptionInfo(
+          subscriptionGroupID: 'fg',
+          subscriptionPeriod: const SK2SubscriptionPeriod(
+            value: 1,
+            unit: SK2SubscriptionPeriodUnit.year,
+          ),
+          promotionalOffers: [
+            SK2SubscriptionOffer(
+              price: 0,
+              type: SK2SubscriptionOfferType.introductory,
+              period: const SK2SubscriptionPeriod(
+                value: 7,
+                unit: SK2SubscriptionPeriodUnit.day,
+              ),
+              periodCount: 1,
+              paymentMode: SK2SubscriptionOfferPaymentMode.freeTrial,
+            ),
+          ],
+        ),
+      ),
+    );
+    final sk2MonthlyPromoOnly = AppStoreProduct2Details.fromSK2Product(
+      SK2Product(
+        id: fieldGuideMonthly,
+        displayName: 'Field Guide Monthly',
+        displayPrice: r'$2.99',
+        description: '',
+        price: 2.99,
+        type: SK2ProductType.autoRenewable,
+        priceLocale: sk2Locale,
+        subscription: SK2SubscriptionInfo(
+          subscriptionGroupID: 'fg',
+          subscriptionPeriod: const SK2SubscriptionPeriod(
+            value: 1,
+            unit: SK2SubscriptionPeriodUnit.month,
+          ),
+          promotionalOffers: [
+            SK2SubscriptionOffer(
+              id: 'promo',
+              price: 0,
+              type: SK2SubscriptionOfferType.promotional,
+              period: const SK2SubscriptionPeriod(
+                value: 7,
+                unit: SK2SubscriptionPeriodUnit.day,
+              ),
+              periodCount: 1,
+              paymentMode: SK2SubscriptionOfferPaymentMode.freeTrial,
+            ),
+          ],
+        ),
+      ),
+    );
+
+    final loadedSk2 = guideFieldGuideFromStore(
+      storeAvailable: true,
+      products: [sk2Yearly, sk2MonthlyPromoOnly],
+      owned: const {},
+    );
+    expect(loadedSk2.catalog.yearly.trial, isTrue);
+    expect(loadedSk2.catalog.yearly.period, 'P1Y');
+    expect(loadedSk2.catalog.monthly.trial, isFalse);
+    expect(loadedSk2.catalog.monthly.period, 'P1M');
   });
 }
 
