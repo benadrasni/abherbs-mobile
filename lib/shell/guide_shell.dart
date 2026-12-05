@@ -107,7 +107,7 @@ class _GuideShellState extends State<GuideShell> with WidgetsBindingObserver {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    final code = Localizations.localeOf(context).languageCode;
+    final code = contentLanguage(Localizations.localeOf(context));
     if (_languageCode == code) return;
     _languageCode = code;
     unawaited(GuideAnalytics.setLanguage(code));

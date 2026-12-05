@@ -261,7 +261,7 @@ class _GuideSpeciesPageState extends State<GuideSpeciesPage> {
 
   Future<void> _load() async {
     final ticket = ++_ticket;
-    final languageCode = Localizations.localeOf(context).languageCode;
+    final languageCode = contentLanguage(Localizations.localeOf(context));
     try {
       final species = await widget.load(languageCode);
       if (!mounted || ticket != _ticket) return;
@@ -578,7 +578,7 @@ class _GuideSpeciesPageState extends State<GuideSpeciesPage> {
     await SharePlus.instance.share(ShareParams(
       text: webPlantUrl(
         species.name,
-        Localizations.localeOf(context).languageCode,
+        contentLanguage(Localizations.localeOf(context)),
       ),
       subject: title,
     ));

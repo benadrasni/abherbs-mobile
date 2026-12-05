@@ -32,6 +32,7 @@ void main() {
       'et_EE': 'Mis lill see on?',
       'tr_TR': 'Bu çiçek nedir?',
       'zh_TW': '那朵花是什麼？',
+      'zh_CN': '那朵花是什么？',
       'id_ID': 'Bunga apa itu?',
       'ja_JP': 'この花は何ですか？',
       'ko_KR': '그 꽃은 무엇입니까?',

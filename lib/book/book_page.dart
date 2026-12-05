@@ -1,4 +1,5 @@
 import 'package:abherbs_flutter/generated/l10n.dart';
+import 'package:abherbs_flutter/data/utils.dart';
 import 'package:abherbs_flutter/shell/guide_actions.dart';
 import 'package:abherbs_flutter/data/guide_data.dart';
 import 'package:abherbs_flutter/data/guide_results.dart';
@@ -64,7 +65,7 @@ class _BookPageState extends State<BookPage> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    final code = Localizations.localeOf(context).languageCode;
+    final code = contentLanguage(Localizations.localeOf(context));
     if (_languageCode == code) return;
     _languageCode = code;
     _taxa = null;

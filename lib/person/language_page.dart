@@ -41,13 +41,15 @@ const guideLanguageEnglish = <String, String>{
   'tr_TR': 'Turkish',
   'fi_FI': 'Finnish',
   'uk_UA': 'Ukrainian',
-  'zh_TW': 'Chinese',
+  'zh_TW': 'Chinese (Traditional)',
+  'zh_CN': 'Chinese (Simplified)',
 };
 
 const guideLanguageAliases = <String, List<String>>{
   'fa_IR': ['farsi'],
   'nb_NO': ['bokmal', 'nynorsk'],
   'zh_TW': ['mandarin', 'traditional chinese'],
+  'zh_CN': ['mandarin', 'simplified chinese'],
 };
 
 class GuideLanguageOption {

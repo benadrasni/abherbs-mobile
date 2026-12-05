@@ -53,7 +53,7 @@ MaterialPageRoute<dynamic> guideNewInBookRoute() {
   return MaterialPageRoute<dynamic>(
     settings: const RouteSettings(name: guideCustomRouteName, arguments: 'new'),
     builder: (context) {
-      final language = Localizations.localeOf(context).languageCode;
+      final language = contentLanguage(Localizations.localeOf(context));
       return GuideNewPage(
         backLabel: S.of(context).guide_back,
         loadDays: () => loadGuideNewDays(language),

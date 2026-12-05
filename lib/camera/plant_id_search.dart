@@ -95,8 +95,18 @@ List<String> photoSearchLanguageKeys(Iterable<Locale> locales) {
 }
 
 /// Catalog language for a Plant.id tag. `en-US` is `en`, and Bokmål is `no`.
+/// `zh-TW` stays on the Traditional catalog. `zh-CN` and `zh-Hans` are
+/// Simplified, which has no plant catalog yet.
 String catalogLanguageCode(String tag) {
-  final base = tag.split(RegExp(r'[-_]')).first;
+  final parts = tag.split(RegExp(r'[-_]'));
+  final base = parts.first;
+  if (base == 'zh') {
+    final rest = parts.length > 1 ? parts[1].toLowerCase() : '';
+    if (rest == 'cn' || rest == 'sg' || rest == 'hans') {
+      return languageChineseSimplified;
+    }
+    return languageChinese;
+  }
   return getLanguageCode(base);
 }
 

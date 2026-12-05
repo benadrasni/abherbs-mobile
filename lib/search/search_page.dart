@@ -51,7 +51,7 @@ class _GuideSearchPageState extends State<GuideSearchPage> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    final code = Localizations.localeOf(context).languageCode;
+    final code = contentLanguage(Localizations.localeOf(context));
     if (_languageCode == code) return;
     _languageCode = code;
     _index = peekGuideSearchIndex(code);

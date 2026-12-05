@@ -622,9 +622,7 @@ class _GuideCameraPageState extends State<GuideCameraPage>
 
   Future<String?> _familyVernacular(String family) async {
     try {
-      final lang = getLanguageCode(
-        Localizations.localeOf(context).languageCode,
-      );
+      final lang = contentLanguage(Localizations.localeOf(context));
       final event =
           await translationsTaxonomyReference.child(lang).child(family).once();
       return guideTaxonVernacular(event.snapshot.value, family);

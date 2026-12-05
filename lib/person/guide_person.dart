@@ -517,6 +517,11 @@ String guideLanguageName(
     final exact = key == null ? null : names[key];
     if (exact != null && exact.isNotEmpty) return exact;
   }
+  if (code == 'zh') {
+    final key = simplifiedChinese(locale) ? 'zh_CN' : 'zh_TW';
+    final chinese = names[key];
+    if (chinese != null && chinese.isNotEmpty) return chinese;
+  }
   for (final entry in names.entries) {
     if (entry.key.startsWith('${code}_')) return entry.value;
   }

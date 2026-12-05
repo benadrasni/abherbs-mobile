@@ -60,5 +60,6 @@ const languages = {
   "tr_TR": "Türkçe",
   "fi_FI": "Suomi",
   "uk_UA": "Українська",
-  "zh_TW": "中文"
+  "zh_TW": "繁體中文",
+  "zh_CN": "简体中文"
 };

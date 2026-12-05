@@ -264,7 +264,7 @@ void openGuideConiferResults(
   String? habitatId,
   required String coneId,
 }) {
-  final language = Localizations.localeOf(context).languageCode;
+  final language = contentLanguage(Localizations.localeOf(context));
   Navigator.pushAndRemoveUntil(
     context,
     MaterialPageRoute<void>(
@@ -350,7 +350,7 @@ void openGuideResults(
   String? habitatId,
   required String petalId,
 }) {
-  final language = Localizations.localeOf(context).languageCode;
+  final language = contentLanguage(Localizations.localeOf(context));
   // Skip, back, skip would otherwise push a second list. The upper page's
   // Petals control would then return to the old list. One results route
   // stays above the petal step.
@@ -403,7 +403,7 @@ MaterialPageRoute<dynamic> guideNotificationListRoute(
   return MaterialPageRoute<dynamic>(
     settings: _customListSettings(value),
     builder: (context) {
-      final language = Localizations.localeOf(context).languageCode;
+      final language = contentLanguage(Localizations.localeOf(context));
       return GuideResultsPage(
         colorId: '',
         habitatId: null,
@@ -483,7 +483,7 @@ Future<void> openGuideList(
   if (!await guideBookAvailable(context)) return;
   if (!context.mounted) return;
   final back = backLabel ?? S.of(context).guide_back;
-  final language = Localizations.localeOf(context).languageCode;
+  final language = contentLanguage(Localizations.localeOf(context));
   final source =
       cover.isFavorite ? GuidePlantSource.favorite : GuidePlantSource.list;
   final listId = cover.isFavorite

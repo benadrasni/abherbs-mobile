@@ -110,6 +110,7 @@
                 <data android:pathPrefix="/hi/plant/" />
                 <data android:pathPrefix="/ko/plant/" />
                 <data android:pathPrefix="/zh/plant/" />
+                <data android:pathPrefix="/zh-hans/plant/" />
                 <data android:pathPrefix="/fa/plant/" />
                 <data android:pathPrefix="/he/plant/" />
                 <data android:pathPrefix="/ar/plant/" />

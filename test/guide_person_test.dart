@@ -177,7 +177,18 @@ void main() {
       'English',
     );
     expect(guideLanguageName(languages, '', const Locale('nn')), 'Norsk');
-    expect(guideLanguageName(languages, '', const Locale('zh')), '中文');
+    expect(guideLanguageName(languages, '', const Locale('zh')), '繁體中文');
+    expect(guideLanguageName(languages, '', const Locale('zh', 'CN')), '简体中文');
+    expect(guideLanguageName(languages, '', const Locale('zh', 'SG')), '简体中文');
+    expect(guideLanguageName(languages, '', const Locale('zh', 'HK')), '繁體中文');
+    expect(
+      guideLanguageName(
+        languages,
+        '',
+        const Locale.fromSubtags(languageCode: 'zh', scriptCode: 'Hans'),
+      ),
+      '简体中文',
+    );
   });
 
   test('the month bar counts five included names and five from ads', () {

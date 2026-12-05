@@ -1,3 +1,4 @@
+import 'package:abherbs_flutter/data/utils.dart';
 import 'package:abherbs_flutter/person/setting_utils.dart';
 import 'package:flutter/widgets.dart';
 
@@ -7,6 +8,8 @@ import 'package:flutter/widgets.dart';
 /// Otherwise the last supported locale of that language is used. English
 /// without an exact match uses the `en_US` entry, not the last English
 /// locale. A country-less `en` matches the `en` arb and stays country-less.
+/// Chinese uses the country and script: mainland, Singapore, and Hans are
+/// `zh_CN`; Taiwan, Hong Kong, Macau, Hant, and a bare `zh` are `zh_TW`.
 /// Any other language with no supported locale falls back to `en_US`.
 Locale resolveAppLocale(Locale saved, Iterable<Locale> supportedLocales) {
   final country = saved.countryCode;
@@ -33,6 +36,15 @@ Locale resolveAppLocale(Locale saved, Iterable<Locale> supportedLocales) {
     }
   }
   if (exact != null) return exact;
+  // [wanted] drops the script, so Hans versus Hant is read from [saved].
+  if (saved.languageCode == 'zh') {
+    final chinese = simplifiedChinese(saved) ? 'CN' : 'TW';
+    for (final locale in supportedLocales) {
+      if (locale.languageCode == 'zh' && locale.countryCode == chinese) {
+        return locale;
+      }
+    }
+  }
   if (wanted.languageCode == 'en') {
     return englishUs ?? const Locale('en', 'US');
   }

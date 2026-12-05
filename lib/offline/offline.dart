@@ -9,6 +9,7 @@ import 'package:abherbs_flutter/data/utils.dart';
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'package:firebase_database/firebase_database.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
 import 'package:path_provider/path_provider.dart';
 
 /// Photos, the unsuffixed plate the app opens, and the range map.
@@ -34,6 +35,15 @@ List<String> offlinePictureUrls({
   add(_distributionUrl(illustrationUrl));
   add(headerUrl);
   return urls;
+}
+
+/// Offline prefs store `[languageCode, country]`. Simplified Chinese is
+/// `zh-hans` and has no plant catalog yet, so that sync listens on the
+/// missing node and on English. A bare `zh` stays Traditional.
+String _catalogCode(List<String> language) {
+  final code = language.isEmpty ? 'en' : language[0];
+  final country = language.length > 1 ? language[1] : '';
+  return contentLanguage(Locale(code, country.isEmpty ? null : country));
 }
 
 String? _distributionUrl(String? illustrationUrl) {
@@ -197,7 +207,7 @@ class Offline {
           await guideKeepSynced(reference.child(firebaseSynonyms), value);
           var language =
               await Prefs.getStringListF(keyLanguageAndCountry, ['en', 'US']);
-          final code = getLanguageCode(language[0]);
+          final code = _catalogCode(language);
           await guideKeepSynced(
             reference.child(firebaseTranslations).child(code),
             value,
@@ -226,7 +236,7 @@ class Offline {
               keyLanguageAndCountry,
               ['en', 'US'],
             );
-            final code = getLanguageCode(language[0]);
+            final code = _catalogCode(language);
             await guideKeepSynced(
               reference.child(firebaseSearch).child(code),
               false,

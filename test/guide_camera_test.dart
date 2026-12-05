@@ -27,6 +27,12 @@ void main() {
     expect(catalogLanguageCode('sk_SK'), 'sk');
     expect(catalogLanguageCode('nb-NO'), 'no');
     expect(catalogLanguageCode('zh-TW'), 'zh');
+    expect(catalogLanguageCode('zh-HK'), 'zh');
+    expect(catalogLanguageCode('zh-Hant'), 'zh');
+    expect(catalogLanguageCode('zh'), 'zh');
+    expect(catalogLanguageCode('zh-CN'), 'zh-hans');
+    expect(catalogLanguageCode('zh-SG'), 'zh-hans');
+    expect(catalogLanguageCode('zh-Hans'), 'zh-hans');
     expect(catalogLanguageCode('pt-BR'), 'pt');
     expect(catalogLanguageCode('pt'), 'pt');
   });

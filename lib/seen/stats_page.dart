@@ -3,6 +3,7 @@ import 'dart:math' as math;
 
 import 'package:abherbs_flutter/generated/l10n.dart';
 import 'package:abherbs_flutter/data/guide_data.dart';
+import 'package:abherbs_flutter/data/utils.dart';
 import 'package:abherbs_flutter/seen/guide_seen.dart';
 import 'package:abherbs_flutter/seen/guide_stats.dart';
 import 'package:abherbs_flutter/shell/guide_theme.dart';
@@ -66,7 +67,7 @@ class _GuideStatsPageState extends State<GuideStatsPage> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    final code = Localizations.localeOf(context).languageCode;
+    final code = contentLanguage(Localizations.localeOf(context));
     final changed = _language != null && _language != code;
     _language = code;
     if (!_findsStarted && widget.finds == null) {

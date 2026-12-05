@@ -64,6 +64,63 @@ void main() {
     );
   });
 
+  test('Chinese uses the country and script, and a bare zh stays Traditional', () {
+    const supportedChinese = <Locale>[
+      Locale('zh', 'CN'),
+      Locale('zh', 'TW'),
+      Locale('en', 'US'),
+    ];
+    expect(
+      resolveAppLocale(const Locale('zh', 'CN'), supportedChinese).countryCode,
+      'CN',
+    );
+    expect(
+      resolveAppLocale(const Locale('zh', 'SG'), supportedChinese).countryCode,
+      'CN',
+    );
+    expect(
+      resolveAppLocale(const Locale('zh', 'TW'), supportedChinese).countryCode,
+      'TW',
+    );
+    expect(
+      resolveAppLocale(const Locale('zh', 'HK'), supportedChinese).countryCode,
+      'TW',
+    );
+    expect(
+      resolveAppLocale(const Locale('zh', 'MO'), supportedChinese).countryCode,
+      'TW',
+    );
+    expect(
+      resolveAppLocale(const Locale('zh'), supportedChinese).countryCode,
+      'TW',
+    );
+    expect(
+      resolveAppLocale(
+        const Locale.fromSubtags(languageCode: 'zh', scriptCode: 'Hans'),
+        supportedChinese,
+      ).countryCode,
+      'CN',
+    );
+    expect(
+      resolveAppLocale(
+        const Locale.fromSubtags(languageCode: 'zh', scriptCode: 'Hant'),
+        supportedChinese,
+      ).countryCode,
+      'TW',
+    );
+    expect(
+      resolveAppLocale(
+        const Locale.fromSubtags(
+          languageCode: 'zh',
+          scriptCode: 'Hant',
+          countryCode: 'HK',
+        ),
+        supportedChinese,
+      ).countryCode,
+      'TW',
+    );
+  });
+
   test('another language uses the last supported locale of that language', () {
     const ordered = <Locale>[
       Locale('de', 'AT'),

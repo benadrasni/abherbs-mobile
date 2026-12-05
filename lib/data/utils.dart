@@ -80,6 +80,10 @@ const String languageRomanian = "ro";
 const String languageHindi = "hi";
 const String languageKorean = "ko";
 const String languageChinese = "zh";
+
+/// Simplified Chinese UI. There is no plant catalog for this code yet, so
+/// species text falls back to English. Traditional stays [languageChinese].
+const String languageChineseSimplified = "zh-hans";
 const String languagePersian = "fa";
 const String languageHebrew = "he";
 const String languageArabic = "ar";
@@ -118,6 +122,7 @@ const List<String> webPathLanguages = [
   languageHindi,
   languageKorean,
   languageChinese,
+  languageChineseSimplified,
   languagePersian,
   languageHebrew,
   languageArabic,
@@ -652,6 +657,34 @@ String getTaxonLabel(BuildContext context, String taxon) {
 
 String getLanguageCode(String code) {
   return code == 'nb' ? 'no' : code;
+}
+
+/// Mainland and Singapore Chinese, and the Hans script, use Simplified Chinese.
+/// Taiwan, Hong Kong, Macau, the Hant script, and a bare `zh` stay Traditional.
+bool simplifiedChinese(Locale locale) {
+  final script = locale.scriptCode?.toLowerCase();
+  if (script == 'hans') return true;
+  if (script == 'hant') return false;
+  switch (locale.countryCode?.toUpperCase()) {
+    case 'CN':
+    case 'SG':
+      return true;
+    default:
+      return false;
+  }
+}
+
+/// Catalog and website code for [locale]. `nb` is `no`. Simplified Chinese is
+/// `zh-hans`, which has no plant catalog yet. Traditional Chinese is `zh`.
+String contentLanguage(Locale locale) {
+  final code = locale.languageCode;
+  if (code == 'nb') return languageNorwegian;
+  if (code == 'zh') {
+    return simplifiedChinese(locale)
+        ? languageChineseSimplified
+        : languageChinese;
+  }
+  return code;
 }
 
 /// Encyclopedia URL for [path] in [languageCode]. Indexed languages use /de/…;

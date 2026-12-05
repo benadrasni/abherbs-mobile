@@ -55,6 +55,10 @@ void main() {
       guideLanguageMatches(options, 'traditional').map((option) => option.key),
       ['zh_TW'],
     );
+    expect(
+      guideLanguageMatches(options, 'simplified').map((option) => option.key),
+      ['zh_CN'],
+    );
     expect(guideLanguageMatches(options, 'zzzz'), isEmpty);
     expect(guideLanguageMatches(options, '   ').length, options.length);
     expect(

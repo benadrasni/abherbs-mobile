@@ -29,7 +29,7 @@ Future<void> openGuideTaxonList(
 }) {
   final latin = guideListLatin(listPath);
   final given = title?.trim() ?? '';
-  final language = Localizations.localeOf(context).languageCode;
+  final language = contentLanguage(Localizations.localeOf(context));
   return Navigator.push(
     context,
     MaterialPageRoute<void>(
