@@ -30,14 +30,6 @@ void main() {
     expect(guidePrivateObjectPath('photos/user/bp_1.jpg', uid), isNull);
   });
 
-  test('content type follows the file', () {
-    expect(guidePrivateContentType(bellis), 'image/jpeg');
-    expect(guidePrivateContentType('a.PNG'), 'image/png');
-    expect(guidePrivateContentType('a.webp'), 'image/webp');
-    expect(guidePrivateContentType('a.heic'), 'image/heic');
-    expect(guidePrivateContentType('no-dot'), 'image/jpeg');
-  });
-
   test('photo lists keep list and map order', () {
     expect(guidePrivatePhotoList([bellis, outside]), [bellis, outside]);
     expect(

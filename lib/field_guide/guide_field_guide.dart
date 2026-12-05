@@ -131,47 +131,6 @@ String? _price(String? price) {
   return trimmed.isEmpty ? null : trimmed;
 }
 
-class GuideFieldGuideChoice {
-  final int buyIndex;
-  final String displayPrice;
-
-  const GuideFieldGuideChoice({
-    required this.buyIndex,
-    required this.displayPrice,
-  });
-}
-
-/// Store rows for one product id.
-///
-/// A free introductory phase is the one to buy when a paid phase is also
-/// present. The price on the row is the paid phase.
-GuideFieldGuideChoice? guideFieldGuideOfferChoice(
-  List<({String price, double rawPrice})> offers,
-) {
-  if (offers.isEmpty) return null;
-  var paid = -1;
-  var free = -1;
-  for (var i = 0; i < offers.length; i++) {
-    final raw = offers[i].rawPrice;
-    if (raw > 0) {
-      if (paid < 0 || raw > offers[paid].rawPrice) paid = i;
-    } else if (free < 0 && offers[i].price.trim().isNotEmpty) {
-      free = i;
-    }
-  }
-  if (paid < 0 && free < 0) return null;
-  if (paid < 0) {
-    return GuideFieldGuideChoice(
-      buyIndex: free,
-      displayPrice: offers[free].price,
-    );
-  }
-  return GuideFieldGuideChoice(
-    buyIndex: free >= 0 ? free : paid,
-    displayPrice: offers[paid].price,
-  );
-}
-
 /// Whether this phone may replace monthly with yearly, or the screen is only
 /// a summary. A plan that arrived from the account cannot be changed here.
 class GuideFieldGuideAccess {
