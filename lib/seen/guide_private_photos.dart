@@ -34,24 +34,6 @@ String? guidePrivateObjectPath(String photoPath, String uid) {
   return '$storagePrivate$uid/$rest';
 }
 
-String guidePrivateContentType(String path) {
-  final dot = path.lastIndexOf('.');
-  final ext = dot >= 0 ? path.substring(dot + 1).toLowerCase() : '';
-  switch (ext) {
-    case 'png':
-      return 'image/png';
-    case 'webp':
-      return 'image/webp';
-    case 'gif':
-      return 'image/gif';
-    case 'heic':
-    case 'heif':
-      return 'image/heic';
-    default:
-      return 'image/jpeg';
-  }
-}
-
 List<String> guidePrivatePhotoList(dynamic raw) {
   final paths = <String>[];
   void add(dynamic value) {

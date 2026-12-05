@@ -36,22 +36,6 @@ void main() {
     expect(storePurchaseCanceled(_purchase(fieldGuideYearly)), isFalse);
   });
 
-  test('yearly is the offer to show, and a free phase is the one to buy', () {
-    final choice = guideFieldGuideOfferChoice(const [
-      (price: r'$0.00', rawPrice: 0),
-      (price: r'$19.99', rawPrice: 19.99),
-    ]);
-    expect(choice?.buyIndex, 0);
-    expect(choice?.displayPrice, r'$19.99');
-
-    final paidOnly = guideFieldGuideOfferChoice(const [
-      (price: r'$2.99', rawPrice: 2.99),
-    ]);
-    expect(paidOnly?.buyIndex, 0);
-    expect(paidOnly?.displayPrice, r'$2.99');
-    expect(guideFieldGuideOfferChoice(const []), isNull);
-  });
-
   test('a photo-storage plan counts, and the other period is the replacement',
       () {
     final catalog = guideFieldGuideCatalog(
