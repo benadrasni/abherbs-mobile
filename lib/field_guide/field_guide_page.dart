@@ -18,6 +18,8 @@ import 'package:flutter/material.dart';
 import 'package:in_app_purchase/in_app_purchase.dart';
 import 'package:in_app_purchase_android/billing_client_wrappers.dart';
 import 'package:in_app_purchase_android/in_app_purchase_android.dart';
+import 'package:in_app_purchase_storekit/in_app_purchase_storekit.dart';
+import 'package:in_app_purchase_storekit/store_kit_2_wrappers.dart';
 
 const guideFieldGuideStartKey = Key('guideFieldGuideStart');
 const guideFieldGuideManageKey = Key('guideFieldGuideManage');
@@ -651,12 +653,36 @@ Future<GuideFieldGuideLoaded> loadGuideFieldGuide() async {
     fieldGuideMonthly,
     fieldGuideYearly,
   });
+  final introEligible = await _iosIntroEligible(response.productDetails);
   return guideFieldGuideFromStore(
     storeAvailable: true,
     products: response.productDetails,
     owned: owned,
     error: response.error?.message,
+    introEligible: introEligible,
   );
+}
+
+Future<Set<String>> _iosIntroEligible(List<ProductDetails> products) async {
+  if (!Platform.isIOS || !InAppPurchaseStoreKitPlatform.isStoreKit2Enabled) {
+    return const {};
+  }
+  final ids = {
+    for (final product in products)
+      if (product is AppStoreProduct2Details) product.id,
+  };
+  if (ids.isEmpty) return const {};
+  final eligible = <String>{};
+  for (final id in ids) {
+    try {
+      if (await SK2Product.isIntroductoryOfferEligible(id)) {
+        eligible.add(id);
+      }
+    } catch (error) {
+      debugPrint('guide field guide: intro eligibility for $id failed: $error');
+    }
+  }
+  return eligible;
 }
 
 const _playSubscriptions =

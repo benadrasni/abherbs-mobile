@@ -740,12 +740,20 @@ void main() {
       storeAvailable: true,
       products: [sk1Yearly, sk1MonthlyNoTrial],
       owned: const {},
+      introEligible: const {fieldGuideYearly},
     );
     expect(loadedSk1.catalog.yearly.trial, isTrue);
     expect(loadedSk1.catalog.yearly.period, 'P1Y');
     expect(loadedSk1.catalog.yearly.price, r'$19.99');
     expect(loadedSk1.catalog.monthly.trial, isFalse);
     expect(loadedSk1.catalog.monthly.period, 'P1M');
+
+    final ineligibleSk1 = guideFieldGuideFromStore(
+      storeAvailable: true,
+      products: [sk1Yearly, sk1MonthlyNoTrial],
+      owned: const {},
+    );
+    expect(ineligibleSk1.catalog.yearly.trial, isFalse);
 
     final sk2Locale = SK2PriceLocale(currencyCode: 'USD', currencySymbol: r'$');
     final sk2Yearly = AppStoreProduct2Details.fromSK2Product(
@@ -814,11 +822,57 @@ void main() {
       storeAvailable: true,
       products: [sk2Yearly, sk2MonthlyPromoOnly],
       owned: const {},
+      introEligible: const {fieldGuideYearly, fieldGuideMonthly},
     );
     expect(loadedSk2.catalog.yearly.trial, isTrue);
     expect(loadedSk2.catalog.yearly.period, 'P1Y');
     expect(loadedSk2.catalog.monthly.trial, isFalse);
     expect(loadedSk2.catalog.monthly.period, 'P1M');
+
+    final ineligibleSk2 = guideFieldGuideFromStore(
+      storeAvailable: true,
+      products: [sk2Yearly, sk2MonthlyPromoOnly],
+      owned: const {},
+    );
+    expect(ineligibleSk2.catalog.yearly.trial, isFalse);
+
+    final sk2Yearly14d = AppStoreProduct2Details.fromSK2Product(
+      SK2Product(
+        id: fieldGuideYearly,
+        displayName: 'Field Guide Yearly',
+        displayPrice: r'$19.99',
+        description: '',
+        price: 19.99,
+        type: SK2ProductType.autoRenewable,
+        priceLocale: sk2Locale,
+        subscription: SK2SubscriptionInfo(
+          subscriptionGroupID: 'fg',
+          subscriptionPeriod: const SK2SubscriptionPeriod(
+            value: 1,
+            unit: SK2SubscriptionPeriodUnit.year,
+          ),
+          promotionalOffers: [
+            SK2SubscriptionOffer(
+              price: 0,
+              type: SK2SubscriptionOfferType.introductory,
+              period: const SK2SubscriptionPeriod(
+                value: 14,
+                unit: SK2SubscriptionPeriodUnit.day,
+              ),
+              periodCount: 1,
+              paymentMode: SK2SubscriptionOfferPaymentMode.freeTrial,
+            ),
+          ],
+        ),
+      ),
+    );
+    final loadedSk214d = guideFieldGuideFromStore(
+      storeAvailable: true,
+      products: [sk2Yearly14d],
+      owned: const {},
+      introEligible: const {fieldGuideYearly},
+    );
+    expect(loadedSk214d.catalog.yearly.trial, isFalse);
   });
 }
 

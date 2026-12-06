@@ -184,9 +184,20 @@ GuideFieldGuideLoaded guideFieldGuideFromStore({
   required List<ProductDetails> products,
   required Set<String> owned,
   String? error,
+  Set<String> introEligible = const {},
 }) {
-  final yearly = _picked(products, fieldGuideYearly, yearly: true);
-  final monthly = _picked(products, fieldGuideMonthly, yearly: false);
+  final yearly = _picked(
+    products,
+    fieldGuideYearly,
+    yearly: true,
+    introEligible: introEligible,
+  );
+  final monthly = _picked(
+    products,
+    fieldGuideMonthly,
+    yearly: false,
+    introEligible: introEligible,
+  );
   return GuideFieldGuideLoaded(
     catalog: guideFieldGuideCatalog(
       storeAvailable: storeAvailable,
@@ -279,10 +290,15 @@ GuideFieldGuidePick? guideFieldGuidePick(
   String displayPrice,
   bool trial,
   String? period,
-})? _picked(List<ProductDetails> products, String id, {required bool yearly}) {
+})? _picked(
+  List<ProductDetails> products,
+  String id, {
+  required bool yearly,
+  required Set<String> introEligible,
+}) {
   final matches = products.where((product) => product.id == id).toList();
   final pick = guideFieldGuidePick(
-    [for (final product in matches) _candidate(product)],
+    [for (final product in matches) _candidate(product, introEligible)],
     yearly: yearly,
   );
   if (pick == null) return null;
@@ -296,7 +312,10 @@ GuideFieldGuidePick? guideFieldGuidePick(
 
 /// Play's product price is the first phase. A free trial makes that price
 /// zero, so the row uses the later paid phase instead.
-GuideFieldGuideCandidate _candidate(ProductDetails product) {
+GuideFieldGuideCandidate _candidate(
+  ProductDetails product,
+  Set<String> introEligible,
+) {
   if (product is GooglePlayProductDetails) {
     final index = product.subscriptionIndex;
     final offers = product.productDetails.subscriptionOfferDetails;
@@ -306,7 +325,10 @@ GuideFieldGuideCandidate _candidate(ProductDetails product) {
       PricingPhaseWrapper? paid;
       for (final phase in phases) {
         if (phase.priceAmountMicros <= 0) {
-          trial = true;
+          trial = _isSevenDayIsoPeriod(
+            phase.billingPeriod,
+            phase.billingCycleCount,
+          );
         } else {
           paid = phase;
         }
@@ -323,8 +345,10 @@ GuideFieldGuideCandidate _candidate(ProductDetails product) {
   }
   if (product is AppStoreProductDetails) {
     final intro = product.skProduct.introductoryPrice;
-    final trial = intro != null &&
-        intro.paymentMode == SKProductDiscountPaymentMode.freeTrail;
+    final trial = introEligible.contains(product.id) &&
+        intro != null &&
+        intro.paymentMode == SKProductDiscountPaymentMode.freeTrail &&
+        _isSevenDaySkPeriod(intro.subscriptionPeriod, intro.numberOfPeriods);
     return GuideFieldGuideCandidate(
       recurringPrice: product.price,
       recurringRaw: product.rawPrice,
@@ -334,12 +358,15 @@ GuideFieldGuideCandidate _candidate(ProductDetails product) {
   }
   if (product is AppStoreProduct2Details) {
     final sub = product.sk2Product.subscription;
-    final trial = sub?.promotionalOffers.any(
-          (offer) =>
-              offer.type == SK2SubscriptionOfferType.introductory &&
-              offer.paymentMode == SK2SubscriptionOfferPaymentMode.freeTrial,
-        ) ??
-        false;
+    final trial = introEligible.contains(product.id) &&
+        (sub?.promotionalOffers.any(
+              (offer) =>
+                  offer.type == SK2SubscriptionOfferType.introductory &&
+                  offer.paymentMode ==
+                      SK2SubscriptionOfferPaymentMode.freeTrial &&
+                  _isSevenDaySk2Period(offer.period, offer.periodCount),
+            ) ??
+            false);
     return GuideFieldGuideCandidate(
       recurringPrice: product.price,
       recurringRaw: product.rawPrice,
@@ -353,6 +380,33 @@ GuideFieldGuideCandidate _candidate(ProductDetails product) {
     recurringRaw: product.rawPrice,
     trial: free,
   );
+}
+
+bool _isSevenDayIsoPeriod(String period, int cycles) {
+  final count = cycles <= 0 ? 1 : cycles;
+  if (period == 'P7D' && count == 1) return true;
+  if (period == 'P1D' && count == 7) return true;
+  if (period == 'P1W' && count == 1) return true;
+  return false;
+}
+
+bool _isSevenDaySkPeriod(
+  SKProductSubscriptionPeriodWrapper? period,
+  int numberOfPeriods,
+) {
+  if (period == null || period.numberOfUnits <= 0 || numberOfPeriods <= 0) {
+    return false;
+  }
+  final total = period.numberOfUnits * numberOfPeriods;
+  return (period.unit == SKSubscriptionPeriodUnit.day && total == 7) ||
+      (period.unit == SKSubscriptionPeriodUnit.week && total == 1);
+}
+
+bool _isSevenDaySk2Period(SK2SubscriptionPeriod period, int periodCount) {
+  if (period.value <= 0 || periodCount <= 0) return false;
+  final total = period.value * periodCount;
+  return (period.unit == SK2SubscriptionPeriodUnit.day && total == 7) ||
+      (period.unit == SK2SubscriptionPeriodUnit.week && total == 1);
 }
 
 String? _skPeriod(SKProductSubscriptionPeriodWrapper? period) {
