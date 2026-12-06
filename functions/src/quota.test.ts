@@ -125,7 +125,7 @@ test('the lifetime ceiling asks an anonymous account to sign in', () => {
   assert.ok('state' in reserveCall(state, noon + 20_000, 'c', { ...anonymous, lifetimeCeiling: undefined }));
 });
 
-test('releasing a failed or capped call restores dayCalls and totalCalls', () => {
+test('releasing an unreached call restores dayCalls and totalCalls', () => {
   const anonymous = { ...limits, dailyCeiling: 15, lifetimeCeiling: 3 };
   let state: QuotaState | null = null;
   state = reserved(reserveCall(state, noon, 'a', anonymous));

@@ -9,7 +9,7 @@ import {
   type EntitlementRow,
   type VerifiedPurchase,
 } from './entitlements';
-import { grantPurchase, releaseStorePurchases, type EntitlementDb } from './store_handlers';
+import { grantPurchase, registerStoreAccount, releaseStorePurchases, type EntitlementDb } from './store_handlers';
 import { storeAccountToken } from './store_account';
 
 const now = Date.parse('2026-10-06T12:00:00Z');
@@ -395,4 +395,20 @@ test('replaying a pre-refund JWS cannot restore a revoked one-time purchase or s
     now + 5000,
   );
   assert.equal('products' in renewed && renewed.products.field_guide_yearly, true);
+});
+
+test('granting and registering clean up legacy users/{uid}/proof_keys rows', async () => {
+  const db = memoryDb();
+  await db.set(`users/${uid}/proof_keys/app_store_1000`, true);
+  await db.set(`users/${uid}/proof_keys/play_old`, true);
+
+  const granted = await grantPurchase(db, uid, yearly(), now);
+  assert.equal('products' in granted && granted.products.field_guide_yearly, true);
+  assert.equal(await db.get(`user_proof_keys/${uid}/app_store_1000`), true);
+  assert.equal(await db.get(`users/${uid}/proof_keys/app_store_1000`), null);
+  assert.equal(await db.get(`users/${uid}/proof_keys/play_old`), true);
+
+  await registerStoreAccount(db, uid);
+  assert.equal(await db.get(`user_proof_keys/${uid}/play_old`), true);
+  assert.equal(await db.get(`users/${uid}/proof_keys`), null);
 });

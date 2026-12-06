@@ -96,14 +96,14 @@ async function readJson(response: Response, label: string): Promise<unknown> {
   }
 }
 
-function isNewerApplePurchase(candidate: VerifiedPurchase, current: VerifiedPurchase): boolean {
+export function isNewerApplePurchase(candidate: VerifiedPurchase, current: VerifiedPurchase): boolean {
   const candSigned = candidate.signedDate ?? -1;
   const currSigned = current.signedDate ?? -1;
   if (candSigned !== currSigned) return candSigned > currSigned;
+  if (candidate.revoked !== current.revoked) return candidate.revoked;
   const candExp = candidate.expiresAt ?? 0;
   const currExp = current.expiresAt ?? 0;
-  if (candExp !== currExp) return candExp > currExp;
-  return candidate.revoked && !current.revoked;
+  return candExp > currExp;
 }
 
 /// Current subscription state from the App Store Server API.

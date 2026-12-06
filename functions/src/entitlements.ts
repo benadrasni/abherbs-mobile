@@ -195,6 +195,10 @@ export function planGrant(input: {
       path: `user_proof_keys/${input.uid}/${key}`,
       value: true,
     },
+    {
+      path: `users/${input.uid}/proof_keys/${key}`,
+      value: null,
+    },
   ];
   if (existing && existing.uid !== input.uid) {
     writes.push({

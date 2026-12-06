@@ -138,8 +138,8 @@ export function releaseAnonymousFree(state: QuotaState | null): QuotaState {
 }
 
 /**
- * Undoes a reserved call count when Plant.id was not reached (shared daily cap)
- * or failed before returning a result. Leaves `lastCallAt` intact for cooldown.
+ * Undoes a reserved call count when Plant.id was not reached (shared daily cap).
+ * Leaves `lastCallAt` intact for cooldown.
  */
 export function releaseCall(state: QuotaState | null): QuotaState {
   const next: QuotaState = { ...(state ?? {}) };

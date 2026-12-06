@@ -215,12 +215,14 @@ export const identifyPlant = onCall(
       if (!plantIdFinished(body)) throw new Error('Plant.id incomplete');
     } catch (error) {
       logger.error('identifyPlant: Plant.id failed', { uid, error: String(error) });
-      await quotaRef.transaction((current: QuotaState | null) => {
-        let next = releaseCall(current);
-        if (held) next = releaseName(next);
-        if (anonymous) next = releaseAnonymousFree(next);
-        return next;
-      });
+      if (held || anonymous) {
+        await quotaRef.transaction((current: QuotaState | null) => {
+          let next = current ?? {};
+          if (held) next = releaseName(next);
+          if (anonymous) next = releaseAnonymousFree(next);
+          return next;
+        });
+      }
       throw new HttpsError('unavailable', 'identify-failed');
     }
 

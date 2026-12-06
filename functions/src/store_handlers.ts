@@ -108,6 +108,15 @@ export async function registerStoreAccount(db: EntitlementDb, uid: string): Prom
   const token = storeAccountToken(uid);
   const current = await db.get(`store_accounts/${token}`);
   if (current == null) await db.set(`store_accounts/${token}`, uid);
+  const legacy = await db.get(`users/${uid}/proof_keys`);
+  if (legacy && typeof legacy === 'object') {
+    for (const key of Object.keys(legacy as Record<string, unknown>)) {
+      if (/^[A-Za-z0-9_-]{1,128}$/.test(key)) {
+        await db.set(`user_proof_keys/${uid}/${key}`, true);
+      }
+    }
+    await db.remove(`users/${uid}/proof_keys`);
+  }
 }
 
 export async function releaseStorePurchases(db: EntitlementDb, uid: string): Promise<void> {
