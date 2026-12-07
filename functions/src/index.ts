@@ -314,7 +314,7 @@ export const admobReward = onRequest({ maxInstances: 5 }, async (req, res) => {
   const adUnit = params.get('ad_unit') ?? '';
   if (allowedUnits.length === 0) {
     logger.error('admobReward: ADMOB_REWARDED_AD_UNITS is empty');
-    res.status(503).send('misconfigured');
+    res.status(200).send('misconfigured');
     return;
   }
   if (

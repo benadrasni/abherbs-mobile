@@ -222,13 +222,15 @@ class GuideFieldGuideCandidate {
   final double recurringRaw;
   final String? period;
   final bool trial;
+  final bool freeTrial;
 
   const GuideFieldGuideCandidate({
     required this.recurringPrice,
     required this.recurringRaw,
     required this.trial,
+    bool? freeTrial,
     this.period,
-  });
+  }) : freeTrial = freeTrial ?? trial;
 }
 
 class GuideFieldGuidePick {
@@ -260,17 +262,19 @@ GuideFieldGuidePick? guideFieldGuidePick(
   final pool =
       matched.isEmpty ? [for (var i = 0; i < items.length; i++) i] : matched;
   int? trialIndex;
+  int? freeTrialIndex;
   int? paidIndex;
   var paidRaw = -1.0;
   for (final i in pool) {
     final item = items[i];
     if (item.trial && trialIndex == null) trialIndex = i;
+    if (item.freeTrial && freeTrialIndex == null) freeTrialIndex = i;
     if (item.recurringRaw > paidRaw) {
       paidIndex = i;
       paidRaw = item.recurringRaw;
     }
   }
-  final buy = trialIndex ?? paidIndex;
+  final buy = trialIndex ?? freeTrialIndex ?? paidIndex;
   if (buy == null) return null;
   final chosen = items[buy];
   final price = chosen.recurringRaw > 0 || paidIndex == null
@@ -321,14 +325,18 @@ GuideFieldGuideCandidate _candidate(
     final offers = product.productDetails.subscriptionOfferDetails;
     if (index != null && offers != null && index < offers.length) {
       final phases = offers[index].pricingPhases;
+      var freeTrial = false;
       var trial = false;
       PricingPhaseWrapper? paid;
       for (final phase in phases) {
         if (phase.priceAmountMicros <= 0) {
-          trial = _isSevenDayIsoPeriod(
+          freeTrial = true;
+          if (_isSevenDayIsoPeriod(
             phase.billingPeriod,
             phase.billingCycleCount,
-          );
+          )) {
+            trial = true;
+          }
         } else {
           paid = phase;
         }
@@ -339,6 +347,7 @@ GuideFieldGuideCandidate _candidate(
           recurringRaw: paid.priceAmountMicros / 1000000,
           period: paid.billingPeriod,
           trial: trial,
+          freeTrial: freeTrial,
         );
       }
     }

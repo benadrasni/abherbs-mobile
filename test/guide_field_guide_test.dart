@@ -203,6 +203,52 @@ void main() {
     expect(loaded.catalog.monthly.period, 'P1M');
   });
 
+  test('a Play free trial that is not 7 days still beats the base plan', () {
+    final base = _playOffer(
+      id: fieldGuideYearly,
+      token: 'yearly-base',
+      phases: const [
+        (price: r'$19.99', micros: 19990000, period: 'P1Y'),
+      ],
+    );
+    final trial14d = _playOffer(
+      id: fieldGuideYearly,
+      token: 'yearly-14d',
+      phases: const [
+        (price: 'Free', micros: 0, period: 'P14D'),
+        (price: r'$19.99', micros: 19990000, period: 'P1Y'),
+      ],
+    );
+    final loaded = guideFieldGuideFromStore(
+      storeAvailable: true,
+      owned: const {},
+      products: [base, trial14d],
+    );
+    expect(loaded.catalog.yearly.price, r'$19.99');
+    expect(loaded.catalog.yearly.trial, isFalse);
+    expect(loaded.catalog.yearly.period, 'P1Y');
+    final picked = loaded.products[fieldGuideYearly] as GooglePlayProductDetails;
+    expect(picked.offerToken, 'yearly-14d');
+
+    final trial7d = _playOffer(
+      id: fieldGuideYearly,
+      token: 'yearly-7d',
+      phases: const [
+        (price: 'Free', micros: 0, period: 'P7D'),
+        (price: r'$19.99', micros: 19990000, period: 'P1Y'),
+      ],
+    );
+    final loaded7d = guideFieldGuideFromStore(
+      storeAvailable: true,
+      owned: const {},
+      products: [base, trial14d, trial7d],
+    );
+    expect(loaded7d.catalog.yearly.trial, isTrue);
+    final picked7d =
+        loaded7d.products[fieldGuideYearly] as GooglePlayProductDetails;
+    expect(picked7d.offerToken, 'yearly-7d');
+  });
+
   test('Field Guide plans hide ads, and the old paid app is not Field Guide',
       () {
     Purchases.hasOldVersion = true;
