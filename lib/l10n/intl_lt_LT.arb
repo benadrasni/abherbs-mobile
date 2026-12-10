@@ -243,8 +243,7 @@
   "guide_petal_skip": "Nesate tikri? Rodyti visus augalus ({filter})",
   "guide_petal_skip_count": "Nesate tikri? Rodyti visus augalus ({filter}): {count}",
   "guide_petal_filter": "{color}, {habitat}",
-  "guide_color_skip": "Nė viena iš šių? Tęskite pagal tai, kur auga",
-  "guide_color_skip_count": "Nė viena iš šių? Tęskite su visais {count} augalais",
+  "guide_color_skip": "Nė viena iš šių? Tęskite",
   "guide_habitat_skip_any": "Sode, ar nesate tikri? Rodyti visus augalus",
   "guide_habitat_skip_any_count": "Sode, ar nesate tikri? Rodyti visus augalus: {count}",
   "guide_petal_skip_all": "Nesate tikri? Rodyti visus augalus",
@@ -607,7 +606,7 @@
   "guide_leaf_scale_ex": "prigludę prie šakelės",
   "guide_leaf_fan": "vėduoklės",
   "guide_leaf_fan_ex": "ginkmedis, cikai",
-  "guide_leaf_skip": "Nesate tikri? Tęskite su visais plikasėkliais",
+  "guide_leaf_skip": "Nesate tikri? Toliau",
   "guide_habitat_skip_conifers": "Sode, ar nesate tikri? Rodyti visus plikasėklius",
   "guide_cone_question": "Koks yra kankorėžis ar sėkla?",
   "guide_cone_hint": "Kėnių kankorėžiai stovi stačiai ir subyra ant medžio.",
@@ -621,7 +620,6 @@
   "guide_back_leaves": "Lapai",
   "guide_back_cones": "Kankorėžis",
   "snack_no_conifers": "Nėra kriterijus atitinkančių plikasėklių.",
-  "guide_leaf_skip_count": "{count, plural, =1{Nesate tikri? Tęskite su 1 plikasėkliu} other{Nesate tikri? Tęskite su visais {count} plikasėkliais}}",
   "guide_habitat_skip_conifers_count": "{count, plural, =1{Sode, ar nesate tikri? Rodyti 1 plikasėklį} few{Sode, ar nesate tikri? Rodyti visus {count} plikasėklius} other{Sode, ar nesate tikri? Rodyti visus {count} plikasėklių}}",
   "guide_cone_skip_count": "{count, plural, =1{Nematote kankorėžio? Rodyti 1 plikasėklį} few{Nematote kankorėžio? Rodyti visus {count} plikasėklius} other{Nematote kankorėžio? Rodyti visus {count} plikasėklių}}"
 }

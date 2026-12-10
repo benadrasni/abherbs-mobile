@@ -243,8 +243,7 @@
   "guide_petal_skip": "Niet zeker? Toon alle planten: {filter}",
   "guide_petal_skip_count": "Niet zeker? Toon alle {count} planten: {filter}",
   "guide_petal_filter": "{color}, {habitat}",
-  "guide_color_skip": "Geen van deze? Ga verder met waar de plant groeit",
-  "guide_color_skip_count": "Geen van deze? Ga verder met alle {count} planten",
+  "guide_color_skip": "Geen van deze? Verder",
   "guide_habitat_skip_any": "In een tuin, of niet zeker? Toon alle planten",
   "guide_habitat_skip_any_count": "In een tuin, of niet zeker? Toon alle planten ({count})",
   "guide_petal_skip_all": "Niet zeker? Toon alle planten",
@@ -607,7 +606,7 @@
   "guide_leaf_scale_ex": "tegen de twijg",
   "guide_leaf_fan": "waaiers",
   "guide_leaf_fan_ex": "ginkgo, cycas",
-  "guide_leaf_skip": "Niet zeker? Verder met alle naaktzadigen",
+  "guide_leaf_skip": "Niet zeker? Verder",
   "guide_habitat_skip_conifers": "In een tuin, of niet zeker? Toon alle naaktzadigen",
   "guide_cone_question": "Hoe is de kegel of het zaad?",
   "guide_cone_hint": "Zilversparkegels staan rechtop en vallen op de boom uiteen.",
@@ -621,7 +620,6 @@
   "guide_back_leaves": "Bladeren",
   "guide_back_cones": "Kegel",
   "snack_no_conifers": "Geen naaktzadigen die voldoen aan criteria.",
-  "guide_leaf_skip_count": "{count, plural, =1{Niet zeker? Verder met 1 naaktzadige} other{Niet zeker? Verder met alle {count} naaktzadigen}}",
   "guide_habitat_skip_conifers_count": "{count, plural, =1{In een tuin, of niet zeker? Toon 1 naaktzadige} other{In een tuin, of niet zeker? Toon alle {count} naaktzadigen}}",
   "guide_cone_skip_count": "{count, plural, =1{Geen kegel te zien? Toon 1 naaktzadige} other{Geen kegel te zien? Toon alle {count} naaktzadigen}}"
 }

@@ -243,8 +243,7 @@
   "guide_petal_skip": "Nicht sicher? Alle Pflanzen zeigen: {filter}",
   "guide_petal_skip_count": "Nicht sicher? Alle Pflanzen zeigen: {filter} ({count})",
   "guide_petal_filter": "{color}, {habitat}",
-  "guide_color_skip": "Keine davon? Weiter danach, wo sie wächst",
-  "guide_color_skip_count": "Keine davon? Weiter mit allen {count} Pflanzen",
+  "guide_color_skip": "Keine davon? Weiter",
   "guide_habitat_skip_any": "Im Garten, oder unsicher? Alle Pflanzen zeigen",
   "guide_habitat_skip_any_count": "Im Garten, oder unsicher? Alle Pflanzen zeigen ({count})",
   "guide_petal_skip_all": "Nicht sicher? Alle Pflanzen zeigen",
@@ -607,7 +606,7 @@
   "guide_leaf_scale_ex": "liegen am Zweig an",
   "guide_leaf_fan": "Fächer",
   "guide_leaf_fan_ex": "Ginkgo, Palmfarne",
-  "guide_leaf_skip": "Nicht sicher? Weiter mit allen Nacktsamern",
+  "guide_leaf_skip": "Nicht sicher? Weiter",
   "guide_habitat_skip_conifers": "Im Garten, oder unsicher? Alle Nacktsamer zeigen",
   "guide_cone_question": "Wie ist der Zapfen oder der Samen?",
   "guide_cone_hint": "Tannenzapfen stehen aufrecht und zerfallen am Baum.",
@@ -621,7 +620,6 @@
   "guide_back_leaves": "Blätter",
   "guide_back_cones": "Zapfen",
   "snack_no_conifers": "Keine Nacktsamer, die den Kriterien entsprechen.",
-  "guide_leaf_skip_count": "{count, plural, =1{Nicht sicher? Weiter mit 1 Nacktsamer} other{Nicht sicher? Weiter mit allen {count} Nacktsamern}}",
   "guide_habitat_skip_conifers_count": "{count, plural, =1{Im Garten, oder unsicher? 1 Nacktsamer zeigen} other{Im Garten, oder unsicher? Alle {count} Nacktsamer zeigen}}",
   "guide_cone_skip_count": "{count, plural, =1{Keinen Zapfen gesehen? 1 Nacktsamer zeigen} other{Keinen Zapfen gesehen? Alle {count} Nacktsamer zeigen}}"
 }

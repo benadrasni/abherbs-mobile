@@ -243,8 +243,7 @@
   "guide_petal_skip": "不確定？顯示所有{filter}的植物",
   "guide_petal_skip_count": "不確定？顯示所有{filter}的植物，共{count}",
   "guide_petal_filter": "{color}、{habitat}",
-  "guide_color_skip": "都不是？繼續看它長在哪裡",
-  "guide_color_skip_count": "都不是？以全部{count}種植物繼續",
+  "guide_color_skip": "都不是？繼續",
   "guide_habitat_skip_any": "在花園，或不確定？顯示所有植物",
   "guide_habitat_skip_any_count": "在花園，或不確定？顯示所有植物，共{count}",
   "guide_petal_skip_all": "不確定？顯示所有植物",
@@ -607,7 +606,7 @@
   "guide_leaf_scale_ex": "貼著小枝",
   "guide_leaf_fan": "扇形",
   "guide_leaf_fan_ex": "銀杏、蘇鐵",
-  "guide_leaf_skip": "不確定？以所有裸子植物繼續",
+  "guide_leaf_skip": "不確定？繼續",
   "guide_habitat_skip_conifers": "在花園，或不確定？顯示所有裸子植物",
   "guide_cone_question": "毬果或種子是哪一種？",
   "guide_cone_hint": "冷杉的毬果直立，並在樹上散開。",
@@ -621,7 +620,6 @@
   "guide_back_leaves": "葉子",
   "guide_back_cones": "毬果",
   "snack_no_conifers": "沒有符合條件的裸子植物。",
-  "guide_leaf_skip_count": "{count, plural, =1{不確定？以 1 種裸子植物繼續} other{不確定？以全部 {count} 種裸子植物繼續}}",
   "guide_habitat_skip_conifers_count": "{count, plural, =1{在花園，或不確定？顯示 1 種裸子植物} other{在花園，或不確定？顯示全部 {count} 種裸子植物}}",
   "guide_cone_skip_count": "{count, plural, =1{看不到毬果？顯示 1 種裸子植物} other{看不到毬果？顯示全部 {count} 種裸子植物}}"
 }

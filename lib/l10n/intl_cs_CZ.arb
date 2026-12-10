@@ -243,8 +243,7 @@
   "guide_petal_skip": "Nevíš? Ukaž všechny rostliny: {filter}",
   "guide_petal_skip_count": "Nevíš? Ukaž všech {count} rostlin: {filter}",
   "guide_petal_filter": "{color}, {habitat}",
-  "guide_color_skip": "Žádná z nich? Pokračuj podle toho, kde roste",
-  "guide_color_skip_count": "Žádná z nich? Pokračuj se všemi {count} rostlinami",
+  "guide_color_skip": "Žádná z nich? Pokračuj",
   "guide_habitat_skip_any": "Na zahradě, nebo nevíš? Ukaž všechny rostliny",
   "guide_habitat_skip_any_count": "Na zahradě, nebo nevíš? Ukaž všech {count} rostlin",
   "guide_petal_skip_all": "Nevíš? Ukaž všechny rostliny",
@@ -607,7 +606,7 @@
   "guide_leaf_scale_ex": "přiléhají k větvičce",
   "guide_leaf_fan": "vějíře",
   "guide_leaf_fan_ex": "jinan, cykasy",
-  "guide_leaf_skip": "Nevíš? Pokračovat se všemi nahosemennými",
+  "guide_leaf_skip": "Nevíš? Pokračuj",
   "guide_habitat_skip_conifers": "Na zahradě, nebo nevíš? Ukázat všechny nahosemenné",
   "guide_cone_question": "Jaká je šiška nebo semeno?",
   "guide_cone_hint": "Šišky jedlí stojí vzpřímeně a rozpadají se na stromě.",
@@ -621,7 +620,6 @@
   "guide_back_leaves": "Listy",
   "guide_back_cones": "Šiška",
   "snack_no_conifers": "Filtru nevyhovují žádné nahosemenné v databázi.",
-  "guide_leaf_skip_count": "{count, plural, =1{Nevíš? Pokračovat s 1 nahosemennou} other{Nevíš? Pokračovat se všemi {count} nahosemennými}}",
   "guide_habitat_skip_conifers_count": "{count, plural, =1{Na zahradě, nebo nevíš? Ukázat 1 nahosemennou} few{Na zahradě, nebo nevíš? Ukázat všechny {count} nahosemenné} other{Na zahradě, nebo nevíš? Ukázat všech {count} nahosemenných}}",
   "guide_cone_skip_count": "{count, plural, =1{Nevidíš šišku? Ukázat 1 nahosemennou} few{Nevidíš šišku? Ukázat všechny {count} nahosemenné} other{Nevidíš šišku? Ukázat všech {count} nahosemenných}}"
 }

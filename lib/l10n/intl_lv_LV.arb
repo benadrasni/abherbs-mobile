@@ -243,8 +243,7 @@
   "guide_petal_skip": "Neesat drošs? Rādīt visus augus ({filter})",
   "guide_petal_skip_count": "Neesat drošs? Rādīt visus augus ({filter}): {count}",
   "guide_petal_filter": "{color}, {habitat}",
-  "guide_color_skip": "Neviens no šiem? Turpiniet pēc vietas, kur tas aug",
-  "guide_color_skip_count": "Neviens no šiem? Turpiniet ar visiem {count} augiem",
+  "guide_color_skip": "Neviens no šiem? Tālāk",
   "guide_habitat_skip_any": "Dārzā vai neesat drošs? Rādīt visus augus",
   "guide_habitat_skip_any_count": "Dārzā vai neesat drošs? Rādīt visus augus: {count}",
   "guide_petal_skip_all": "Neesat drošs? Rādīt visus augus",
@@ -607,7 +606,7 @@
   "guide_leaf_scale_ex": "piekļaujas zariņam",
   "guide_leaf_fan": "vēdekļi",
   "guide_leaf_fan_ex": "ginks, cikadejas",
-  "guide_leaf_skip": "Neesat drošs? Turpiniet ar visiem kailsēkļiem",
+  "guide_leaf_skip": "Neesat drošs? Tālāk",
   "guide_habitat_skip_conifers": "Dārzā vai neesat drošs? Rādīt visus kailsēkļus",
   "guide_cone_question": "Kāds ir čiekurs vai sēkla?",
   "guide_cone_hint": "Baltegles čiekuri stāv stāvus un izirst kokā.",
@@ -621,7 +620,6 @@
   "guide_back_leaves": "Lapas",
   "guide_back_cones": "Čiekurs",
   "snack_no_conifers": "Neviens kailsēklis neatbilst norādītajiem kritērijiem.",
-  "guide_leaf_skip_count": "{count, plural, =1{Neesat drošs? Turpiniet ar 1 kailsēkli} other{Neesat drošs? Turpiniet ar visiem {count} kailsēkļiem}}",
   "guide_habitat_skip_conifers_count": "{count, plural, =1{Dārzā vai neesat drošs? Rādīt 1 kailsēkli} other{Dārzā vai neesat drošs? Rādīt visus {count} kailsēkļus}}",
   "guide_cone_skip_count": "{count, plural, =1{Neredzat čiekuru? Rādīt 1 kailsēkli} other{Neredzat čiekuru? Rādīt visus {count} kailsēkļus}}"
 }

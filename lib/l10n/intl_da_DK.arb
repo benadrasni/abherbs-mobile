@@ -243,8 +243,7 @@
   "guide_petal_skip": "Usikker? Vis alle planter: {filter}",
   "guide_petal_skip_count": "Usikker? Vis alle {count} planter: {filter}",
   "guide_petal_filter": "{color}, {habitat}",
-  "guide_color_skip": "Ingen af disse? Gå videre med, hvor den vokser",
-  "guide_color_skip_count": "Ingen af disse? Gå videre med alle {count} planter",
+  "guide_color_skip": "Ingen af disse? Videre",
   "guide_habitat_skip_any": "I en have, eller usikker? Vis alle planter",
   "guide_habitat_skip_any_count": "I en have, eller usikker? Vis alle planter ({count})",
   "guide_petal_skip_all": "Usikker? Vis alle planter",
@@ -607,7 +606,7 @@
   "guide_leaf_scale_ex": "tæt på kvisten",
   "guide_leaf_fan": "vifter",
   "guide_leaf_fan_ex": "ginkgo, cykas",
-  "guide_leaf_skip": "Ikke sikker? Gå videre med alle nøgenfrøede",
+  "guide_leaf_skip": "Ikke sikker? Videre",
   "guide_habitat_skip_conifers": "I en have, eller ikke sikker? Vis alle nøgenfrøede",
   "guide_cone_question": "Hvordan er koglen eller frøet?",
   "guide_cone_hint": "Ædelgrankogler står opret og falder fra hinanden på træet.",
@@ -621,7 +620,6 @@
   "guide_back_leaves": "Blade",
   "guide_back_cones": "Kogle",
   "snack_no_conifers": "Ingen nøgenfrøede matcher kriterierne.",
-  "guide_leaf_skip_count": "{count, plural, =1{Ikke sikker? Gå videre med 1 nøgenfrøet} other{Ikke sikker? Gå videre med alle {count} nøgenfrøede}}",
   "guide_habitat_skip_conifers_count": "{count, plural, =1{I en have, eller ikke sikker? Vis 1 nøgenfrøet} other{I en have, eller ikke sikker? Vis alle {count} nøgenfrøede}}",
   "guide_cone_skip_count": "{count, plural, =1{Kan du ikke se en kogle? Vis 1 nøgenfrøet} other{Kan du ikke se en kogle? Vis alle {count} nøgenfrøede}}"
 }

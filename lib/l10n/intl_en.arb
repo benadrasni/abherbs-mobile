@@ -243,8 +243,7 @@
   "guide_petal_skip": "Not sure? Show all {filter} plants",
   "guide_petal_skip_count": "Not sure? Show all {count} {filter} plants",
   "guide_petal_filter": "{color}, {habitat}",
-  "guide_color_skip": "Not one of these? Continue by where it grows",
-  "guide_color_skip_count": "Not one of these? Continue with all {count} plants",
+  "guide_color_skip": "None of these? Continue",
   "guide_habitat_skip_any": "In a garden, or not sure? Show all plants",
   "guide_habitat_skip_any_count": "In a garden, or not sure? Show all {count} plants",
   "guide_petal_skip_all": "Not sure? Show all plants",
@@ -609,7 +608,7 @@
   "guide_leaf_scale_ex": "hug the twig",
   "guide_leaf_fan": "fans",
   "guide_leaf_fan_ex": "ginkgo, cycads",
-  "guide_leaf_skip": "Not sure? Continue with all gymnosperms",
+  "guide_leaf_skip": "Not sure? Continue",
   "guide_habitat_skip_conifers": "In a garden, or not sure? Show all gymnosperms",
   "guide_cone_question": "What is the cone or seed?",
   "guide_cone_hint": "Fir cones stand upright and fall apart on the tree.",
@@ -623,7 +622,6 @@
   "guide_back_leaves": "Leaves",
   "guide_back_cones": "Cone",
   "snack_no_conifers": "There are no gymnosperms matching criteria.",
-  "guide_leaf_skip_count": "{count, plural, =1{Not sure? Continue with 1 gymnosperm} other{Not sure? Continue with all {count} gymnosperms}}",
   "guide_habitat_skip_conifers_count": "{count, plural, =1{In a garden, or not sure? Show 1 gymnosperm} other{In a garden, or not sure? Show all {count} gymnosperms}}",
   "guide_cone_skip_count": "{count, plural, =1{Can't see a cone? Show 1 gymnosperm} other{Can't see a cone? Show all {count} gymnosperms}}"
 }

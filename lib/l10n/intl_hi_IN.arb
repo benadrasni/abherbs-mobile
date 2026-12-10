@@ -243,8 +243,7 @@
   "guide_petal_skip": "पक्का नहीं? सभी पौधे दिखाएँ: {filter}",
   "guide_petal_skip_count": "पक्का नहीं? सभी {count} पौधे दिखाएँ: {filter}",
   "guide_petal_filter": "{color}, {habitat}",
-  "guide_color_skip": "इनमें से कोई नहीं? जहाँ उगता है, वहाँ से आगे बढ़ें",
-  "guide_color_skip_count": "इनमें से कोई नहीं? सभी {count} पौधों के साथ आगे बढ़ें",
+  "guide_color_skip": "इनमें से कोई नहीं? आगे बढ़ें",
   "guide_habitat_skip_any": "बगीचे में हैं, या पक्का नहीं? सभी पौधे दिखाएँ",
   "guide_habitat_skip_any_count": "बगीचे में हैं, या पक्का नहीं? सभी {count} पौधे दिखाएँ",
   "guide_petal_skip_all": "पक्का नहीं? सभी पौधे दिखाएँ",
@@ -607,7 +606,7 @@
   "guide_leaf_scale_ex": "टहनी से चिपकी",
   "guide_leaf_fan": "पंखे",
   "guide_leaf_fan_ex": "गिंगको, साइकस",
-  "guide_leaf_skip": "पक्का नहीं? सभी अनावृतबीजी पौधों के साथ आगे बढ़ें",
+  "guide_leaf_skip": "पक्का नहीं? आगे बढ़ें",
   "guide_habitat_skip_conifers": "बगीचे में हैं, या पक्का नहीं? सभी अनावृतबीजी दिखाएँ",
   "guide_cone_question": "शंकु या बीज कैसा है?",
   "guide_cone_hint": "देवदार के शंकु सीधे खड़े होते हैं और पेड़ पर बिखर जाते हैं।",
@@ -621,7 +620,6 @@
   "guide_back_leaves": "पत्तियाँ",
   "guide_back_cones": "शंकु",
   "snack_no_conifers": "मापदंड से मेल खाता कोई अनावृतबीजी नहीं है।",
-  "guide_leaf_skip_count": "{count, plural, =1{पक्का नहीं? 1 अनावृतबीजी पौधे के साथ आगे बढ़ें} other{पक्का नहीं? सभी {count} अनावृतबीजी पौधों के साथ आगे बढ़ें}}",
   "guide_habitat_skip_conifers_count": "{count, plural, =1{बगीचे में हैं, या पक्का नहीं? 1 अनावृतबीजी दिखाएँ} other{बगीचे में हैं, या पक्का नहीं? सभी {count} अनावृतबीजी दिखाएँ}}",
   "guide_cone_skip_count": "{count, plural, =1{शंकु नहीं दिखता? 1 अनावृतबीजी दिखाएँ} other{शंकु नहीं दिखता? सभी {count} अनावृतबीजी दिखाएँ}}"
 }

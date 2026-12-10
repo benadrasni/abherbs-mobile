@@ -243,8 +243,7 @@
   "guide_petal_skip": "مطمئن نیستید؟ همه گیاهان را نشان بدهید ({filter})",
   "guide_petal_skip_count": "مطمئن نیستید؟ همه {count} گیاه را نشان بدهید ({filter})",
   "guide_petal_filter": "{color}، {habitat}",
-  "guide_color_skip": "هیچ‌کدام از این‌ها؟ ادامه بر اساس جایی که رشد می‌کند",
-  "guide_color_skip_count": "هیچ‌کدام از این‌ها؟ ادامه با همه {count} گیاه",
+  "guide_color_skip": "هیچ‌کدام از این‌ها؟ ادامه",
   "guide_habitat_skip_any": "در باغ، یا مطمئن نیستید؟ همه گیاهان را نشان بدهید",
   "guide_habitat_skip_any_count": "در باغ، یا مطمئن نیستید؟ همه {count} گیاه را نشان بدهید",
   "guide_petal_skip_all": "مطمئن نیستید؟ همه گیاهان را نشان بدهید",
@@ -607,7 +606,7 @@
   "guide_leaf_scale_ex": "چسبیده به سرشاخه",
   "guide_leaf_fan": "بادبزنی",
   "guide_leaf_fan_ex": "کهن‌دار، سیکاس",
-  "guide_leaf_skip": "مطمئن نیستید؟ با همه بازدانگان ادامه دهید",
+  "guide_leaf_skip": "مطمئن نیستید؟ ادامه",
   "guide_habitat_skip_conifers": "در باغ، یا مطمئن نیستید؟ همه بازدانگان را نشان بدهید",
   "guide_cone_question": "مخروط یا دانه چیست؟",
   "guide_cone_hint": "مخروط‌های نراد راست می‌ایستند و روی درخت می‌پاشند.",
@@ -621,7 +620,6 @@
   "guide_back_leaves": "برگ‌ها",
   "guide_back_cones": "مخروط",
   "snack_no_conifers": "هیچ بازدانه‌ای با معیارها هم‌خوان نیست.",
-  "guide_leaf_skip_count": "{count, plural, =1{مطمئن نیستید؟ با 1 بازدانه ادامه دهید} other{مطمئن نیستید؟ با همه {count} بازدانه ادامه دهید}}",
   "guide_habitat_skip_conifers_count": "{count, plural, =1{در باغ، یا مطمئن نیستید؟ 1 بازدانه را نشان بدهید} other{در باغ، یا مطمئن نیستید؟ همه {count} بازدانه را نشان بدهید}}",
   "guide_cone_skip_count": "{count, plural, =1{مخروطی نمی‌بینید؟ 1 بازدانه را نشان بدهید} other{مخروطی نمی‌بینید؟ همه {count} بازدانه را نشان بدهید}}"
 }

@@ -243,8 +243,7 @@
   "guide_petal_skip": "Fără certitudine? Arată toate plantele ({filter})",
   "guide_petal_skip_count": "Fără certitudine? Arată toate plantele ({filter}, {count})",
   "guide_petal_filter": "{color}, {habitat}",
-  "guide_color_skip": "Niciuna dintre acestea? Continuă cu locul în care crește",
-  "guide_color_skip_count": "Niciuna dintre acestea? Continuă cu toate cele {count} plante",
+  "guide_color_skip": "Niciuna dintre acestea? Continuă",
   "guide_habitat_skip_any": "Într-o grădină, sau fără certitudine? Arată toate plantele",
   "guide_habitat_skip_any_count": "Într-o grădină, sau fără certitudine? Arată toate plantele ({count})",
   "guide_petal_skip_all": "Fără certitudine? Arată toate plantele",
@@ -607,7 +606,7 @@
   "guide_leaf_scale_ex": "lipite de rămurică",
   "guide_leaf_fan": "evantaie",
   "guide_leaf_fan_ex": "ginkgo, cicade",
-  "guide_leaf_skip": "Fără certitudine? Continuă cu toate gimnospermele",
+  "guide_leaf_skip": "Fără certitudine? Continuă",
   "guide_habitat_skip_conifers": "Într-o grădină, sau fără certitudine? Arată toate gimnospermele",
   "guide_cone_question": "Cum este conul sau sămânța?",
   "guide_cone_hint": "Conurile brazilor stau drepte și se desfac pe copac.",
@@ -621,7 +620,6 @@
   "guide_back_leaves": "Frunze",
   "guide_back_cones": "Con",
   "snack_no_conifers": "Nicio gimnospermă nu corespunde criteriilor.",
-  "guide_leaf_skip_count": "{count, plural, =1{Fără certitudine? Continuă cu 1 gimnospermă} other{Fără certitudine? Continuă cu toate cele {count} gimnosperme}}",
   "guide_habitat_skip_conifers_count": "{count, plural, =1{Într-o grădină, sau fără certitudine? Arată 1 gimnospermă} other{Într-o grădină, sau fără certitudine? Arată toate cele {count} gimnosperme}}",
   "guide_cone_skip_count": "{count, plural, =1{Nu se vede un con? Arată 1 gimnospermă} other{Nu se vede un con? Arată toate cele {count} gimnosperme}}"
 }

@@ -243,8 +243,7 @@
   "guide_petal_skip": "Usikker? Vis alle planter: {filter}",
   "guide_petal_skip_count": "Usikker? Vis alle {count} planter: {filter}",
   "guide_petal_filter": "{color}, {habitat}",
-  "guide_color_skip": "Ingen av disse? Gå videre med der den vokser",
-  "guide_color_skip_count": "Ingen av disse? Gå videre med alle {count} planter",
+  "guide_color_skip": "Ingen av disse? Videre",
   "guide_habitat_skip_any": "I en hage, eller usikker? Vis alle planter",
   "guide_habitat_skip_any_count": "I en hage, eller usikker? Vis alle planter ({count})",
   "guide_petal_skip_all": "Usikker? Vis alle planter",
@@ -607,7 +606,7 @@
   "guide_leaf_scale_ex": "tett inntil kvisten",
   "guide_leaf_fan": "vifter",
   "guide_leaf_fan_ex": "ginkgo, konglepalmer",
-  "guide_leaf_skip": "Ikke sikker? Gå videre med alle nakenfrøede",
+  "guide_leaf_skip": "Ikke sikker? Videre",
   "guide_habitat_skip_conifers": "I en hage, eller ikke sikker? Vis alle nakenfrøede",
   "guide_cone_question": "Hvordan er konglen eller frøet?",
   "guide_cone_hint": "Edelgrankongler står oppreist og faller fra hverandre på treet.",
@@ -621,7 +620,6 @@
   "guide_back_leaves": "Blad",
   "guide_back_cones": "Kongle",
   "snack_no_conifers": "Ingen nakenfrøede samsvarer med kriteriene.",
-  "guide_leaf_skip_count": "{count, plural, =1{Ikke sikker? Gå videre med 1 nakenfrøet} other{Ikke sikker? Gå videre med alle {count} nakenfrøede}}",
   "guide_habitat_skip_conifers_count": "{count, plural, =1{I en hage, eller ikke sikker? Vis 1 nakenfrøet} other{I en hage, eller ikke sikker? Vis alle {count} nakenfrøede}}",
   "guide_cone_skip_count": "{count, plural, =1{Ser du ingen kongle? Vis 1 nakenfrøet} other{Ser du ingen kongle? Vis alle {count} nakenfrøede}}"
 }

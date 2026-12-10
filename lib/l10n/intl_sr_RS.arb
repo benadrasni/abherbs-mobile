@@ -243,8 +243,7 @@
   "guide_petal_skip": "Нисте сигурни? Прикажите све биљке ({filter})",
   "guide_petal_skip_count": "Нисте сигурни? Прикажите све биљке ({count}, {filter})",
   "guide_petal_filter": "{color}, {habitat}",
-  "guide_color_skip": "Ниједна од ових? Наставите према месту где расте",
-  "guide_color_skip_count": "Ниједна од ових? Наставите са свих {count} биљака",
+  "guide_color_skip": "Ниједна од ових? Наставите",
   "guide_habitat_skip_any": "У башти или нисте сигурни? Прикажите све биљке",
   "guide_habitat_skip_any_count": "У башти или нисте сигурни? Прикажите све биљке ({count})",
   "guide_petal_skip_all": "Нисте сигурни? Прикажите све биљке",
@@ -607,7 +606,7 @@
   "guide_leaf_scale_ex": "приљубљене уз гранчицу",
   "guide_leaf_fan": "лепезе",
   "guide_leaf_fan_ex": "гинко, цикаси",
-  "guide_leaf_skip": "Нисте сигурни? Наставите са свим голосеменицама",
+  "guide_leaf_skip": "Нисте сигурни? Наставите",
   "guide_habitat_skip_conifers": "У башти или нисте сигурни? Прикажите све голосеменице",
   "guide_cone_question": "Какав је шишарка или семе?",
   "guide_cone_hint": "Шишарке јела стоје усправно и распадају се на дрвету.",
@@ -621,7 +620,6 @@
   "guide_back_leaves": "Листови",
   "guide_back_cones": "Шишарка",
   "snack_no_conifers": "Нема голосеменица које одговарају критеријумима.",
-  "guide_leaf_skip_count": "{count, plural, =1{Нисте сигурни? Наставите с 1 голосеменицом} other{Нисте сигурни? Наставите са свим {count} голосеменицама}}",
   "guide_habitat_skip_conifers_count": "{count, plural, =1{У башти или нисте сигурни? Прикажите 1 голосеменицу} other{У башти или нисте сигурни? Прикажите свих {count} голосеменица}}",
   "guide_cone_skip_count": "{count, plural, =1{Не видите шишарку? Прикажите 1 голосеменицу} other{Не видите шишарку? Прикажите свих {count} голосеменица}}"
 }

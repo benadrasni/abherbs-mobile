@@ -243,8 +243,7 @@
   "guide_petal_skip": "Не уверены? Показать все растения ({filter})",
   "guide_petal_skip_count": "Не уверены? Показать все растения ({filter}), всего {count}",
   "guide_petal_filter": "{color}, {habitat}",
-  "guide_color_skip": "Ни один из этих? Дальше по месту, где растёт",
-  "guide_color_skip_count": "Ни один из этих? Дальше со всеми {count} растениями",
+  "guide_color_skip": "Ни один из этих? Дальше",
   "guide_habitat_skip_any": "В саду или не уверены? Показать все растения",
   "guide_habitat_skip_any_count": "В саду или не уверены? Показать все растения, всего {count}",
   "guide_petal_skip_all": "Не уверены? Показать все растения",
@@ -607,7 +606,7 @@
   "guide_leaf_scale_ex": "прилегают к ветке",
   "guide_leaf_fan": "веера",
   "guide_leaf_fan_ex": "гинкго, саговники",
-  "guide_leaf_skip": "Не уверены? Дальше со всеми голосеменными",
+  "guide_leaf_skip": "Не уверены? Дальше",
   "guide_habitat_skip_conifers": "В саду или не уверены? Показать все голосеменные",
   "guide_cone_question": "Какая шишка или семя?",
   "guide_cone_hint": "Шишки пихт стоят прямо и рассыпаются на дереве.",
@@ -621,7 +620,6 @@
   "guide_back_leaves": "Листья",
   "guide_back_cones": "Шишка",
   "snack_no_conifers": "Нет голосеменных, соответствующих критериям.",
-  "guide_leaf_skip_count": "{count, plural, =1{Не уверены? Дальше с 1 голосеменным} other{Не уверены? Дальше со всеми {count} голосеменными}}",
   "guide_habitat_skip_conifers_count": "{count, plural, =1{В саду или не уверены? Показать 1 голосеменное} other{В саду или не уверены? Показать все {count} голосеменных}}",
   "guide_cone_skip_count": "{count, plural, =1{Не видно шишку? Показать 1 голосеменное} other{Не видно шишку? Показать все {count} голосеменных}}"
 }

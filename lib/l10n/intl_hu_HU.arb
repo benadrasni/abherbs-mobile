@@ -243,8 +243,7 @@
   "guide_petal_skip": "Nem biztos? Minden növény ({filter})",
   "guide_petal_skip_count": "Nem biztos? Minden növény ({filter}), összesen {count}",
   "guide_petal_filter": "{color}, {habitat}",
-  "guide_color_skip": "Egyik sem? Folytatás aszerint, hol nő",
-  "guide_color_skip_count": "Egyik sem? Folytatás mind a {count} növénnyel",
+  "guide_color_skip": "Egyik sem? Tovább",
   "guide_habitat_skip_any": "Kertben van, vagy nem biztos? Minden növény",
   "guide_habitat_skip_any_count": "Kertben van, vagy nem biztos? Minden növény, összesen {count}",
   "guide_petal_skip_all": "Nem biztos? Minden növény",
@@ -607,7 +606,7 @@
   "guide_leaf_scale_ex": "a gallyhoz simulnak",
   "guide_leaf_fan": "legyezők",
   "guide_leaf_fan_ex": "ginkgo, cikászok",
-  "guide_leaf_skip": "Nem biztos? Tovább az összes nyitvatermővel",
+  "guide_leaf_skip": "Nem biztos? Tovább",
   "guide_habitat_skip_conifers": "Kertben van, vagy nem biztos? Minden nyitvatermő",
   "guide_cone_question": "Milyen a toboz vagy a mag?",
   "guide_cone_hint": "A jegenyefenyő tobozai felállnak, és a fán esnek szét.",
@@ -621,7 +620,6 @@
   "guide_back_leaves": "Levelek",
   "guide_back_cones": "Toboz",
   "snack_no_conifers": "Egyetlen nyitvatermő sem felel meg a feltételeknek.",
-  "guide_leaf_skip_count": "{count, plural, =1{Nem biztos? Tovább 1 nyitvatermővel} other{Nem biztos? Tovább mind a {count} nyitvatermővel}}",
   "guide_habitat_skip_conifers_count": "{count, plural, =1{Kertben van, vagy nem biztos? 1 nyitvatermő} other{Kertben van, vagy nem biztos? Mind a {count} nyitvatermő}}",
   "guide_cone_skip_count": "{count, plural, =1{Nem látszik toboz? 1 nyitvatermő} other{Nem látszik toboz? Mind a {count} nyitvatermő}}"
 }

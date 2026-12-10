@@ -243,8 +243,7 @@
   "guide_petal_skip": "Osäker? Visa alla växter: {filter}",
   "guide_petal_skip_count": "Osäker? Visa alla {count} växter: {filter}",
   "guide_petal_filter": "{color}, {habitat}",
-  "guide_color_skip": "Ingen av dessa? Gå vidare med var den växer",
-  "guide_color_skip_count": "Ingen av dessa? Gå vidare med alla {count} växter",
+  "guide_color_skip": "Ingen av dessa? Vidare",
   "guide_habitat_skip_any": "I en trädgård, eller osäker? Visa alla växter",
   "guide_habitat_skip_any_count": "I en trädgård, eller osäker? Visa alla växter ({count})",
   "guide_petal_skip_all": "Osäker? Visa alla växter",
@@ -607,7 +606,7 @@
   "guide_leaf_scale_ex": "tätt mot kvisten",
   "guide_leaf_fan": "fläktar",
   "guide_leaf_fan_ex": "ginkgo, kottepalmer",
-  "guide_leaf_skip": "Osäker? Fortsätt med alla nakenfröiga",
+  "guide_leaf_skip": "Osäker? Vidare",
   "guide_habitat_skip_conifers": "I en trädgård, eller osäker? Visa alla nakenfröiga",
   "guide_cone_question": "Hur ser kotten eller fröet ut?",
   "guide_cone_hint": "Ädelgranskottar står upprätt och faller isär på trädet.",
@@ -621,7 +620,6 @@
   "guide_back_leaves": "Blad",
   "guide_back_cones": "Kotte",
   "snack_no_conifers": "Inga nakenfröiga matchar sökkriterierna.",
-  "guide_leaf_skip_count": "{count, plural, =1{Osäker? Fortsätt med 1 nakenfröig} other{Osäker? Fortsätt med alla {count} nakenfröiga}}",
   "guide_habitat_skip_conifers_count": "{count, plural, =1{I en trädgård, eller osäker? Visa 1 nakenfröig} other{I en trädgård, eller osäker? Visa alla {count} nakenfröiga}}",
   "guide_cone_skip_count": "{count, plural, =1{Syns ingen kotte? Visa 1 nakenfröig} other{Syns ingen kotte? Visa alla {count} nakenfröiga}}"
 }

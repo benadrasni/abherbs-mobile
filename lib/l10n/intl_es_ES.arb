@@ -243,8 +243,7 @@
   "guide_petal_skip": "¿Sin certeza? Mostrar todas las plantas: {filter}",
   "guide_petal_skip_count": "¿Sin certeza? Mostrar todas las {count} plantas: {filter}",
   "guide_petal_filter": "{color}, {habitat}",
-  "guide_color_skip": "¿Ninguno de estos? Seguir por donde crece",
-  "guide_color_skip_count": "¿Ninguno de estos? Seguir con todas las {count} plantas",
+  "guide_color_skip": "¿Ninguno de estos? Seguir",
   "guide_habitat_skip_any": "¿En un jardín, o sin certeza? Mostrar todas las plantas",
   "guide_habitat_skip_any_count": "¿En un jardín, o sin certeza? Mostrar todas las plantas ({count})",
   "guide_petal_skip_all": "¿Sin certeza? Mostrar todas las plantas",
@@ -607,7 +606,7 @@
   "guide_leaf_scale_ex": "pegadas a la ramita",
   "guide_leaf_fan": "abanicos",
   "guide_leaf_fan_ex": "ginkgo, cicas",
-  "guide_leaf_skip": "¿Sin certeza? Seguir con todas las gimnospermas",
+  "guide_leaf_skip": "¿Sin certeza? Seguir",
   "guide_habitat_skip_conifers": "¿En un jardín, o sin certeza? Mostrar todas las gimnospermas",
   "guide_cone_question": "¿Cómo es el cono o la semilla?",
   "guide_cone_hint": "Las piñas de los abetos están erguidas y se deshacen en el árbol.",
@@ -621,7 +620,6 @@
   "guide_back_leaves": "Hojas",
   "guide_back_cones": "Cono",
   "snack_no_conifers": "Ninguna gimnosperma coincide con los criterios de búsqueda.",
-  "guide_leaf_skip_count": "{count, plural, =1{¿Sin certeza? Seguir con 1 gimnosperma} other{¿Sin certeza? Seguir con las {count} gimnospermas}}",
   "guide_habitat_skip_conifers_count": "{count, plural, =1{¿En un jardín, o sin certeza? Mostrar 1 gimnosperma} other{¿En un jardín, o sin certeza? Mostrar las {count} gimnospermas}}",
   "guide_cone_skip_count": "{count, plural, =1{¿No se ve un cono? Mostrar 1 gimnosperma} other{¿No se ve un cono? Mostrar las {count} gimnospermas}}"
 }

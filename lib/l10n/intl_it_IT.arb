@@ -243,8 +243,7 @@
   "guide_petal_skip": "Senza certezza? Mostra tutte le piante: {filter}",
   "guide_petal_skip_count": "Senza certezza? Mostra tutte le {count} piante: {filter}",
   "guide_petal_filter": "{color}, {habitat}",
-  "guide_color_skip": "Nessuno di questi? Continua da dove cresce",
-  "guide_color_skip_count": "Nessuno di questi? Continua con tutte le {count} piante",
+  "guide_color_skip": "Nessuno di questi? Continua",
   "guide_habitat_skip_any": "In un giardino, o senza certezza? Mostra tutte le piante",
   "guide_habitat_skip_any_count": "In un giardino, o senza certezza? Mostra tutte le piante ({count})",
   "guide_petal_skip_all": "Senza certezza? Mostra tutte le piante",
@@ -607,7 +606,7 @@
   "guide_leaf_scale_ex": "aderenti al rametto",
   "guide_leaf_fan": "ventagli",
   "guide_leaf_fan_ex": "ginkgo, cicas",
-  "guide_leaf_skip": "Senza certezza? Continua con tutte le gimnosperme",
+  "guide_leaf_skip": "Senza certezza? Continua",
   "guide_habitat_skip_conifers": "In giardino, o senza certezza? Mostra tutte le gimnosperme",
   "guide_cone_question": "Com’è il cono o il seme?",
   "guide_cone_hint": "I coni degli abeti stanno eretti e si sfaldano sull’albero.",
@@ -621,7 +620,6 @@
   "guide_back_leaves": "Foglie",
   "guide_back_cones": "Cono",
   "snack_no_conifers": "Nessuna gimnosperma corrisponde ai criteri.",
-  "guide_leaf_skip_count": "{count, plural, =1{Senza certezza? Continua con 1 gimnosperma} other{Senza certezza? Continua con tutte le {count} gimnosperme}}",
   "guide_habitat_skip_conifers_count": "{count, plural, =1{In giardino, o senza certezza? Mostra 1 gimnosperma} other{In giardino, o senza certezza? Mostra tutte le {count} gimnosperme}}",
   "guide_cone_skip_count": "{count, plural, =1{Non vedi un cono? Mostra 1 gimnosperma} other{Non vedi un cono? Mostra tutte le {count} gimnosperme}}"
 }

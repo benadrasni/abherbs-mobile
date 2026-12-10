@@ -243,8 +243,7 @@
   "guide_petal_skip": "Niste sigurni? Pokažite sve biljke ({filter})",
   "guide_petal_skip_count": "Niste sigurni? Pokažite sve biljke ({count}, {filter})",
   "guide_petal_filter": "{color}, {habitat}",
-  "guide_color_skip": "Nijedna od ovih? Nastavite prema mjestu rasta",
-  "guide_color_skip_count": "Nijedna od ovih? Nastavite sa svih {count} biljaka",
+  "guide_color_skip": "Nijedna od ovih? Nastavite",
   "guide_habitat_skip_any": "U vrtu, ili niste sigurni? Pokažite sve biljke",
   "guide_habitat_skip_any_count": "U vrtu, ili niste sigurni? Pokažite sve biljke ({count})",
   "guide_petal_skip_all": "Niste sigurni? Pokažite sve biljke",
@@ -607,7 +606,7 @@
   "guide_leaf_scale_ex": "priliježu uz grančicu",
   "guide_leaf_fan": "lepeze",
   "guide_leaf_fan_ex": "ginkgo, cikasi",
-  "guide_leaf_skip": "Niste sigurni? Nastavite sa svim golosjemenjačama",
+  "guide_leaf_skip": "Niste sigurni? Nastavite",
   "guide_habitat_skip_conifers": "U vrtu, ili niste sigurni? Pokažite sve golosjemenjače",
   "guide_cone_question": "Kakav je češer ili sjemenka?",
   "guide_cone_hint": "Češeri jela stoje uspravno i raspadaju se na stablu.",
@@ -621,7 +620,6 @@
   "guide_back_leaves": "Listovi",
   "guide_back_cones": "Češer",
   "snack_no_conifers": "Nema golosjemenjača koje odgovaraju kriterijima.",
-  "guide_leaf_skip_count": "{count, plural, =1{Niste sigurni? Nastavite s 1 golosjemenjačom} other{Niste sigurni? Nastavite sa svim {count} golosjemenjačama}}",
   "guide_habitat_skip_conifers_count": "{count, plural, =1{U vrtu, ili niste sigurni? Pokažite 1 golosjemenjaču} few{U vrtu, ili niste sigurni? Pokažite sve {count} golosjemenjače} other{U vrtu, ili niste sigurni? Pokažite svih {count} golosjemenjača}}",
   "guide_cone_skip_count": "{count, plural, =1{Ne vidite češer? Pokažite 1 golosjemenjaču} few{Ne vidite češer? Pokažite sve {count} golosjemenjače} other{Ne vidite češer? Pokažite svih {count} golosjemenjača}}"
 }

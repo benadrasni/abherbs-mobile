@@ -243,8 +243,7 @@
   "guide_petal_skip": "Sem certeza? Mostrar todas as plantas: {filter}",
   "guide_petal_skip_count": "Sem certeza? Mostrar todas as {count} plantas: {filter}",
   "guide_petal_filter": "{color}, {habitat}",
-  "guide_color_skip": "Nenhum destes? Continuar por onde cresce",
-  "guide_color_skip_count": "Nenhum destes? Continuar com todas as {count} plantas",
+  "guide_color_skip": "Nenhum destes? Continuar",
   "guide_habitat_skip_any": "Num jardim, ou sem certeza? Mostrar todas as plantas",
   "guide_habitat_skip_any_count": "Num jardim, ou sem certeza? Mostrar todas as plantas ({count})",
   "guide_petal_skip_all": "Sem certeza? Mostrar todas as plantas",
@@ -607,7 +606,7 @@
   "guide_leaf_scale_ex": "encostadas ao raminho",
   "guide_leaf_fan": "leques",
   "guide_leaf_fan_ex": "ginkgo, cicas",
-  "guide_leaf_skip": "Sem certeza? Continuar com todas as gimnospermas",
+  "guide_leaf_skip": "Sem certeza? Continuar",
   "guide_habitat_skip_conifers": "Num jardim, ou sem certeza? Mostrar todas as gimnospermas",
   "guide_cone_question": "Como é a pinha ou a semente?",
   "guide_cone_hint": "As pinhas dos abetos ficam direitas e desfazem-se na árvore.",
@@ -621,7 +620,6 @@
   "guide_back_leaves": "Folhas",
   "guide_back_cones": "Pinha",
   "snack_no_conifers": "Nenhuma gimnosperma corresponde aos critérios.",
-  "guide_leaf_skip_count": "{count, plural, =1{Sem certeza? Continuar com 1 gimnosperma} other{Sem certeza? Continuar com todas as {count} gimnospermas}}",
   "guide_habitat_skip_conifers_count": "{count, plural, =1{Num jardim, ou sem certeza? Mostrar 1 gimnosperma} other{Num jardim, ou sem certeza? Mostrar todas as {count} gimnospermas}}",
   "guide_cone_skip_count": "{count, plural, =1{Não vê uma pinha? Mostrar 1 gimnosperma} other{Não vê uma pinha? Mostrar todas as {count} gimnospermas}}"
 }

@@ -52,6 +52,7 @@ class _GuideShellState extends State<GuideShell> with WidgetsBindingObserver {
   bool _decorateQueued = false;
   Map<String, int>? _colorCounts;
   int? _catalogCount;
+  int? _coniferCount;
   List<GuideListCover>? _lists;
 
   /// The list read threw. Distinct from an empty catalog, which is [_lists]
@@ -101,6 +102,7 @@ class _GuideShellState extends State<GuideShell> with WidgetsBindingObserver {
     _watchQuota();
     _watchSeenRemote();
     _loadColors();
+    _loadConifers();
     unawaited(_checkVersion());
   }
 
@@ -149,7 +151,8 @@ class _GuideShellState extends State<GuideShell> with WidgetsBindingObserver {
     if (state != AppLifecycleState.resumed) return;
     unawaited(syncGuidePrivatePhotos());
     final last = _lastVersionCheck;
-    final blocked = VersionGateController.instance.prompt == VersionPrompt.block;
+    final blocked =
+        VersionGateController.instance.prompt == VersionPrompt.block;
     if (blocked ||
         last == null ||
         DateTime.now().difference(last) >= _versionCheckInterval) {
@@ -431,6 +434,16 @@ class _GuideShellState extends State<GuideShell> with WidgetsBindingObserver {
       });
     } catch (error) {
       debugPrint('guide colors: $error');
+    }
+  }
+
+  Future<void> _loadConifers() async {
+    try {
+      final counts = await loadLeafCounts();
+      if (!mounted) return;
+      setState(() => _coniferCount = counts.total);
+    } catch (error) {
+      debugPrint('guide conifers: $error');
     }
   }
 
@@ -716,6 +729,7 @@ class _GuideShellState extends State<GuideShell> with WidgetsBindingObserver {
               FindPage(
                 colorCounts: _colorCounts,
                 catalogCount: _catalogCount,
+                coniferCount: _coniferCount,
                 lists: _lists,
                 listsFailed: _listsFailed,
                 onRetryLists: _loadLists,

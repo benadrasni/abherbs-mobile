@@ -8,13 +8,17 @@ import 'package:abherbs_flutter/person/guide_person.dart';
 import 'package:abherbs_flutter/shell/guide_theme.dart';
 import 'package:abherbs_flutter/shell/guide_widgets.dart';
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 
 class FindPage extends StatelessWidget {
   final Map<String, int>? colorCounts;
 
-  /// Plants in the book, counted once. Null until that count has loaded.
+  /// Flowering plants, counted once. Null until that count has loaded.
   /// The swatch counts are not a substitute: one flower can have two colors.
   final int? catalogCount;
+
+  /// Gymnosperms, counted once. Null until that count has loaded.
+  final int? coniferCount;
   final List<GuideListCover>? lists;
 
   /// The list read threw. [lists] stays null; an empty list is a real answer.
@@ -33,6 +37,7 @@ class FindPage extends StatelessWidget {
     super.key,
     required this.colorCounts,
     this.catalogCount,
+    this.coniferCount,
     required this.lists,
     this.listsFailed = false,
     this.onRetryLists,
@@ -113,6 +118,7 @@ class FindPage extends StatelessWidget {
             trailing: _KeyCard(
               colorCounts: colorCounts,
               catalogCount: catalogCount,
+              coniferCount: coniferCount,
             ),
           )
         else if (window.tablet)
@@ -131,6 +137,7 @@ class FindPage extends StatelessWidget {
                 child: _KeyCard(
                   colorCounts: colorCounts,
                   catalogCount: catalogCount,
+                  coniferCount: coniferCount,
                 ),
               ),
             ],
@@ -138,7 +145,11 @@ class FindPage extends StatelessWidget {
         else ...[
           const _SearchButton(),
           _CameraCard(allowance: allowance),
-          _KeyCard(colorCounts: colorCounts, catalogCount: catalogCount),
+          _KeyCard(
+            colorCounts: colorCounts,
+            catalogCount: catalogCount,
+            coniferCount: coniferCount,
+          ),
         ],
         if (window.wide && seen != null)
           Row(
@@ -436,8 +447,13 @@ enum _KeyKind { flowers, conifers }
 class _KeyCard extends StatefulWidget {
   final Map<String, int>? colorCounts;
   final int? catalogCount;
+  final int? coniferCount;
 
-  const _KeyCard({required this.colorCounts, required this.catalogCount});
+  const _KeyCard({
+    required this.colorCounts,
+    required this.catalogCount,
+    required this.coniferCount,
+  });
 
   @override
   State<_KeyCard> createState() => _KeyCardState();
@@ -496,12 +512,27 @@ class _KeyCardState extends State<_KeyCard> {
           const GuideKeyStepper(filled: 1),
           const SizedBox(height: 12),
           _KindSwitch(
-            flowers: flowers,
-            onFlowers: _showFlowers,
-            onConifers: _showConifers,
+            choices: [
+              // A later kind is another entry. The title carries its count.
+              _KindChoice(
+                label: s.guide_kind_flowers,
+                count: widget.catalogCount,
+                selected: flowers,
+                onTap: _showFlowers,
+              ),
+              _KindChoice(
+                label: s.guide_kind_conifers,
+                count: widget.coniferCount ?? _leaves?.total,
+                selected: !flowers,
+                onTap: _showConifers,
+              ),
+            ],
           ),
           const SizedBox(height: 14),
-          if (flowers) ..._flowerBody(context, colors, s) else ..._coniferBody(context, colors, s),
+          if (flowers)
+            ..._flowerBody(context, colors, s)
+          else
+            ..._coniferBody(context, colors, s),
         ],
       ),
     );
@@ -515,7 +546,6 @@ class _KeyCardState extends State<_KeyCard> {
       ('4', s.color_blue),
       ('5', s.color_green),
     ];
-    final catalogCount = widget.catalogCount;
     return [
       Text(s.guide_color_question, style: GuideType.question(colors)),
       const SizedBox(height: 14),
@@ -553,9 +583,7 @@ class _KeyCardState extends State<_KeyCard> {
             ),
           ),
           child: Text(
-            catalogCount == null
-                ? s.guide_color_skip
-                : s.guide_color_skip_count(catalogCount),
+            s.guide_color_skip,
             textAlign: TextAlign.center,
           ),
         ),
@@ -564,7 +592,7 @@ class _KeyCardState extends State<_KeyCard> {
   }
 
   List<Widget> _coniferBody(BuildContext context, GuideColors colors, S s) {
-    final total = _leaves?.total;
+    final total = _leaves?.total ?? widget.coniferCount;
     return [
       Text(s.guide_leaf_question, style: GuideType.question(colors)),
       const SizedBox(height: 6),
@@ -616,7 +644,7 @@ class _KeyCardState extends State<_KeyCard> {
             ),
           ),
           child: Text(
-            total == null ? s.guide_leaf_skip : s.guide_leaf_skip_count(total),
+            s.guide_leaf_skip,
             textAlign: TextAlign.center,
           ),
         ),
@@ -625,21 +653,39 @@ class _KeyCardState extends State<_KeyCard> {
   }
 }
 
-class _KindSwitch extends StatelessWidget {
-  final bool flowers;
-  final VoidCallback onFlowers;
-  final VoidCallback onConifers;
+class _KindChoice {
+  final String label;
+  final int? count;
+  final bool selected;
+  final VoidCallback onTap;
 
-  const _KindSwitch({
-    required this.flowers,
-    required this.onFlowers,
-    required this.onConifers,
+  const _KindChoice({
+    required this.label,
+    required this.count,
+    required this.selected,
+    required this.onTap,
   });
+}
+
+/// Kind-switch title: the name, then that kind's plant count.
+///
+/// A later kind uses the same title. The count stays off the skip line.
+String guideKindButtonTitle(BuildContext context, String label, int? count) {
+  if (count == null) return label;
+  final formatted = NumberFormat.decimalPattern(
+    Localizations.localeOf(context).toString(),
+  ).format(count);
+  return '$label · $formatted';
+}
+
+class _KindSwitch extends StatelessWidget {
+  final List<_KindChoice> choices;
+
+  const _KindSwitch({required this.choices});
 
   @override
   Widget build(BuildContext context) {
     final colors = GuideColors.of(context);
-    final s = S.of(context);
     return DecoratedBox(
       decoration: BoxDecoration(
         color: colors.paper2,
@@ -649,18 +695,7 @@ class _KindSwitch extends StatelessWidget {
         padding: const EdgeInsets.all(3),
         child: Row(
           children: [
-            _kindButton(
-              colors,
-              s.guide_kind_flowers,
-              flowers,
-              onFlowers,
-            ),
-            _kindButton(
-              colors,
-              s.guide_kind_conifers,
-              !flowers,
-              onConifers,
-            ),
+            for (final choice in choices) _kindButton(context, colors, choice),
           ],
         ),
       ),
@@ -668,11 +703,11 @@ class _KindSwitch extends StatelessWidget {
   }
 
   Widget _kindButton(
+    BuildContext context,
     GuideColors colors,
-    String label,
-    bool on,
-    VoidCallback onTap,
+    _KindChoice choice,
   ) {
+    final on = choice.selected;
     return Expanded(
       child: Semantics(
         button: true,
@@ -681,12 +716,12 @@ class _KindSwitch extends StatelessWidget {
           color: on ? colors.moss : Colors.transparent,
           borderRadius: BorderRadius.circular(10),
           child: InkWell(
-            onTap: on ? null : onTap,
+            onTap: on ? null : choice.onTap,
             borderRadius: BorderRadius.circular(10),
             child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: 8),
+              padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
               child: Text(
-                label,
+                guideKindButtonTitle(context, choice.label, choice.count),
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   fontFamily: GuideType.sans,

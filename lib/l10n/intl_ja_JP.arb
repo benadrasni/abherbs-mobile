@@ -243,8 +243,7 @@
   "guide_petal_skip": "わかりませんか？{filter}の植物をすべて表示",
   "guide_petal_skip_count": "わかりませんか？{filter}の植物を{count}件すべて表示",
   "guide_petal_filter": "{color}、{habitat}",
-  "guide_color_skip": "この中にないですか？育っている場所で続けます",
-  "guide_color_skip_count": "この中にないですか？{count}件すべての植物で続けます",
+  "guide_color_skip": "この中にないですか？続ける",
   "guide_habitat_skip_any": "庭、またはわかりませんか？植物をすべて表示",
   "guide_habitat_skip_any_count": "庭、またはわかりませんか？植物を{count}件すべて表示",
   "guide_petal_skip_all": "わかりませんか？植物をすべて表示",
@@ -607,7 +606,7 @@
   "guide_leaf_scale_ex": "小枝に沿う",
   "guide_leaf_fan": "扇形",
   "guide_leaf_fan_ex": "イチョウ、ソテツ",
-  "guide_leaf_skip": "わからないときは、すべての裸子植物で続けます",
+  "guide_leaf_skip": "わからない？続ける",
   "guide_habitat_skip_conifers": "庭、またはわかりませんか？すべての裸子植物を表示",
   "guide_cone_question": "球果または種子はどれですか？",
   "guide_cone_hint": "モミの球果は直立し、木の上で崩れます。",
@@ -621,7 +620,6 @@
   "guide_back_leaves": "葉",
   "guide_back_cones": "球果",
   "snack_no_conifers": "基準に一致する裸子植物はありません。",
-  "guide_leaf_skip_count": "{count, plural, =1{わからないときは、1種の裸子植物で続けます} other{わからないときは、{count}種すべての裸子植物で続けます}}",
   "guide_habitat_skip_conifers_count": "{count, plural, =1{庭、またはわかりませんか？1種の裸子植物を表示} other{庭、またはわかりませんか？{count}種すべての裸子植物を表示}}",
   "guide_cone_skip_count": "{count, plural, =1{球果が見えないときは、1種の裸子植物を表示} other{球果が見えないときは、{count}種すべての裸子植物を表示}}"
 }

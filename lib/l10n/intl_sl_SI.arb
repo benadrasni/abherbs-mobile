@@ -243,8 +243,7 @@
   "guide_petal_skip": "Niste prepričani? Pokažite vse rastline ({filter})",
   "guide_petal_skip_count": "Niste prepričani? Pokažite vse rastline ({count}, {filter})",
   "guide_petal_filter": "{color}, {habitat}",
-  "guide_color_skip": "Nobena od teh? Nadaljujte glede na to, kje raste",
-  "guide_color_skip_count": "Nobena od teh? Nadaljujte z vsemi {count} rastlinami",
+  "guide_color_skip": "Nobena od teh? Nadaljujte",
   "guide_habitat_skip_any": "V vrtu ali niste prepričani? Pokažite vse rastline",
   "guide_habitat_skip_any_count": "V vrtu ali niste prepričani? Pokažite vse rastline ({count})",
   "guide_petal_skip_all": "Niste prepričani? Pokažite vse rastline",
@@ -607,7 +606,7 @@
   "guide_leaf_scale_ex": "prilegajo se vejici",
   "guide_leaf_fan": "pahljače",
   "guide_leaf_fan_ex": "ginko, cikase",
-  "guide_leaf_skip": "Niste prepričani? Nadaljujte z vsemi golosemenkami",
+  "guide_leaf_skip": "Niste prepričani? Nadaljujte",
   "guide_habitat_skip_conifers": "V vrtu ali niste prepričani? Pokažite vse golosemenke",
   "guide_cone_question": "Kakšen je storž ali seme?",
   "guide_cone_hint": "Storži jelk stojijo pokonci in razpadejo na drevesu.",
@@ -621,7 +620,6 @@
   "guide_back_leaves": "Listi",
   "guide_back_cones": "Storž",
   "snack_no_conifers": "Nobena golosemenka ne ustreza merilom.",
-  "guide_leaf_skip_count": "{count, plural, =1{Niste prepričani? Nadaljujte z 1 golosemenko} two{Niste prepričani? Nadaljujte z {count} golosemenkama} other{Niste prepričani? Nadaljujte z vsemi {count} golosemenkami}}",
   "guide_habitat_skip_conifers_count": "{count, plural, =1{V vrtu ali niste prepričani? Pokažite 1 golosemenko} two{V vrtu ali niste prepričani? Pokažite {count} golosemenki} few{V vrtu ali niste prepričani? Pokažite {count} golosemenke} other{V vrtu ali niste prepričani? Pokažite {count} golosemenk}}",
   "guide_cone_skip_count": "{count, plural, =1{Ne vidite storža? Pokažite 1 golosemenko} two{Ne vidite storža? Pokažite {count} golosemenki} few{Ne vidite storža? Pokažite {count} golosemenke} other{Ne vidite storža? Pokažite {count} golosemenk}}"
 }

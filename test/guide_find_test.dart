@@ -15,6 +15,8 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_core_platform_interface/test.dart';
 import 'package:firebase_database/firebase_database.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:in_app_purchase/in_app_purchase.dart';
@@ -386,10 +388,9 @@ void main() {
     expect(find.text('KEY IT OUT · 1 OF 3'), findsOneWidget);
     expect(find.text('ALWAYS FREE'), findsOneWidget);
     expect(find.text('What color is the flower?'), findsOneWidget);
-    expect(
-      find.text('Not one of these? Continue by where it grows'),
-      findsOneWidget,
-    );
+    expect(find.text('None of these? Continue'), findsOneWidget);
+    expect(find.text('Flowers'), findsOneWidget);
+    expect(find.text('Gymnosperms'), findsOneWidget);
     expect(find.text('White'), findsOneWidget);
     expect(find.text('Red, pink'), findsOneWidget);
     expect(find.text('Blue, purple'), findsOneWidget);
@@ -431,18 +432,23 @@ void main() {
     expect(book, 1);
   });
 
+  testWidgets('kind buttons show each plant count', (tester) async {
+    await _pump(tester, _page(catalogCount: 1421, coniferCount: 86));
+
+    expect(find.text('Flowers · 1,421'), findsOneWidget);
+    expect(find.text('Gymnosperms · 86'), findsOneWidget);
+    expect(find.text('None of these? Continue'), findsOneWidget);
+    expect(find.textContaining('1421'), findsNothing);
+  });
+
   testWidgets('a skipped color continues by where the plant grows',
       (tester) async {
-    await _pump(tester, _page(catalogCount: 1421));
+    await _pump(tester, _page(catalogCount: 1421, coniferCount: 86));
 
-    expect(
-      find.text('Not one of these? Continue with all 1421 plants'),
-      findsOneWidget,
-    );
+    expect(find.text('None of these? Continue'), findsOneWidget);
+    expect(find.text('Flowers · 1,421'), findsOneWidget);
 
-    await tester.tap(
-      find.text('Not one of these? Continue with all 1421 plants'),
-    );
+    await tester.tap(find.text('None of these? Continue'));
     await tester.pumpAndSettle();
 
     expect(find.text('Where is it growing?').hitTestable(), findsOneWidget);
@@ -453,6 +459,52 @@ void main() {
       find.text('What color is the flower?').hitTestable(),
       findsNothing,
     );
+  });
+
+  testWidgets('color and leaf skip lines fit on one narrow line',
+      (tester) async {
+    tester.view.physicalSize = const Size(320, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    await tester.runAsync(() async {
+      final loader = FontLoader(GuideType.sans)
+        ..addFont(rootBundle.load('fonts/SourceSans3.ttf'));
+      await loader.load();
+    });
+    await tester.pumpWidget(_page());
+    await tester.pump();
+
+    final shown = tester.renderObject<RenderParagraph>(
+      find.text('None of these? Continue'),
+    );
+    final width = shown.constraints.maxWidth;
+    final span = shown.text;
+    final style = span is TextSpan ? span.style : null;
+    expect(style, isNotNull);
+    final english = TextPainter(
+      text: TextSpan(text: 'None of these? Continue', style: style),
+      textDirection: TextDirection.ltr,
+      maxLines: 1,
+    )..layout(maxWidth: width);
+    expect(english.didExceedMaxLines, isFalse, reason: 'width $width');
+    expect(shown.size.height, lessThanOrEqualTo(english.height + 0.5));
+    english.dispose();
+
+    for (final locale in S.delegate.supportedLocales) {
+      final strings = await S.delegate.load(locale);
+      final tag = locale.toLanguageTag();
+      for (final text in [strings.guide_color_skip, strings.guide_leaf_skip]) {
+        expect(RegExp(r'\d').hasMatch(text), isFalse, reason: '$tag $text');
+        final painter = TextPainter(
+          text: TextSpan(text: text, style: style),
+          textDirection: TextDirection.ltr,
+          maxLines: 1,
+        )..layout(maxWidth: width);
+        expect(painter.didExceedMaxLines, isFalse, reason: '$tag $text');
+        painter.dispose();
+      }
+    }
   });
 
   testWidgets('Favorite flowers leads Find, and New in the book stays second',
@@ -1018,6 +1070,7 @@ PurchaseDetails _noAds() {
 Widget _page({
   Map<String, int>? colorCounts = const {},
   int? catalogCount,
+  int? coniferCount,
   List<GuideFind>? finds = const [],
   List<GuideListCover>? lists = const [],
   bool listsFailed = false,
@@ -1052,6 +1105,7 @@ Widget _page({
       body: FindPage(
         colorCounts: colorCounts,
         catalogCount: catalogCount,
+        coniferCount: coniferCount,
         lists: lists,
         listsFailed: listsFailed,
         onRetryLists: onRetryLists,
