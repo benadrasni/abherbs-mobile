@@ -306,10 +306,20 @@ class _AppState extends State<App> {
   late Locale _locale;
   String? _currentTopic;
 
-  void _subscribeToLanguageTopic(String languageCode) {
-    final topic = 'notifications-$languageCode';
+  void _subscribeToLanguageTopic(Locale locale) {
+    final code = notificationLanguageCode(locale);
+    final topic = 'notifications-$code';
+    // Simplified Chinese used to share notifications-zh with Traditional.
+    // Leave that topic, and leave zh-hans for every other locale.
+    final other = code == languageChineseSimplified
+        ? 'notifications-$languageChinese'
+        : 'notifications-$languageChineseSimplified';
+    if (other != topic) {
+      _unsubscribeFromTopic(other);
+    }
     FirebaseMessaging.instance.subscribeToTopic(topic).then((_) {
       _currentTopic = topic;
+      debugPrint('Subscribed to $topic');
     }).catchError((error) {});
   }
 
@@ -340,7 +350,7 @@ class _AppState extends State<App> {
       _unsubscribeFromTopic(_currentTopic!);
     }
 
-    _subscribeToLanguageTopic(_locale.languageCode);
+    _subscribeToLanguageTopic(_locale);
   }
 
   void _listenToPurchaseUpdated(List<PurchaseDetails> purchaseDetailsList) {
@@ -686,7 +696,7 @@ class _AppState extends State<App> {
     initStoreInfo();
 
     _locale = widget.locale;
-    _subscribeToLanguageTopic(_locale.languageCode);
+    _subscribeToLanguageTopic(_locale);
     _listenForSharedLinks();
   }
 

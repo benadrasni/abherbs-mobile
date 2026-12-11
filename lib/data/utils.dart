@@ -687,6 +687,14 @@ String contentLanguage(Locale locale) {
   return code;
 }
 
+/// FCM topic suffix. Simplified Chinese is [languageChineseSimplified].
+/// Every other locale keeps [Locale.languageCode], so Bokmål stays `nb`
+/// and Traditional Chinese stays `zh`.
+String notificationLanguageCode(Locale locale) {
+  if (simplifiedChinese(locale)) return languageChineseSimplified;
+  return locale.languageCode;
+}
+
 /// Encyclopedia URL for [path] in [languageCode]. Indexed languages use /de/…;
 /// English is unprefixed; other UI languages keep ?lang=. Keep in sync with
 /// web/src/lib.js INDEXED_LANGS.

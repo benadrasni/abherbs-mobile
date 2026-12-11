@@ -1,4 +1,5 @@
 import 'package:abherbs_flutter/data/prefs.dart';
+import 'package:abherbs_flutter/data/utils.dart';
 import 'package:abherbs_flutter/l10n/app_locale.dart';
 import 'package:abherbs_flutter/person/setting_utils.dart';
 import 'package:flutter/widgets.dart';
@@ -119,6 +120,28 @@ void main() {
       ).countryCode,
       'TW',
     );
+  });
+
+  test('Simplified Chinese notifications use zh-hans', () {
+    expect(notificationLanguageCode(const Locale('zh', 'CN')), 'zh-hans');
+    expect(notificationLanguageCode(const Locale('zh', 'SG')), 'zh-hans');
+    expect(
+      notificationLanguageCode(
+        const Locale.fromSubtags(languageCode: 'zh', scriptCode: 'Hans'),
+      ),
+      'zh-hans',
+    );
+    expect(notificationLanguageCode(const Locale('zh', 'TW')), 'zh');
+    expect(notificationLanguageCode(const Locale('zh', 'HK')), 'zh');
+    expect(notificationLanguageCode(const Locale('zh')), 'zh');
+    expect(
+      notificationLanguageCode(
+        const Locale.fromSubtags(languageCode: 'zh', scriptCode: 'Hant'),
+      ),
+      'zh',
+    );
+    expect(notificationLanguageCode(const Locale('nb', 'NO')), 'nb');
+    expect(notificationLanguageCode(const Locale('en', 'US')), 'en');
   });
 
   test('another language uses the last supported locale of that language', () {
