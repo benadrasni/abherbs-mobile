@@ -7,6 +7,7 @@ import 'package:geolocator/geolocator.dart';
 final Map<String, Future<String?>> _countryLookups = {};
 
 /// This phone's position, for a photo taken now. Never asks for permission.
+/// Accuracy stays coarse: the manifest declares ACCESS_COARSE_LOCATION only.
 /// Null when location is not granted, switched off, or has no fix in time.
 Future<({double latitude, double longitude})?> locateGuidePhone() async {
   try {
@@ -20,7 +21,7 @@ Future<({double latitude, double longitude})?> locateGuidePhone() async {
     try {
       position = await Geolocator.getCurrentPosition(
         locationSettings: const LocationSettings(
-          accuracy: LocationAccuracy.high,
+          accuracy: LocationAccuracy.low,
           timeLimit: Duration(seconds: 10),
         ),
       );
