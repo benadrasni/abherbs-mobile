@@ -1,7 +1,7 @@
 name: abherbs_flutter
 description: Flutter version of abherbs
 
-version: 9.2.3+923
+version: 9.3.0+930
 
 environment:
   sdk: ">=3.6.0 <4.0.0"

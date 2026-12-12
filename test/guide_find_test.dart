@@ -433,10 +433,20 @@ void main() {
   });
 
   testWidgets('kind buttons show each plant count', (tester) async {
-    await _pump(tester, _page(catalogCount: 1421, coniferCount: 86));
+    await _pump(
+      tester,
+      _page(catalogCount: 1421, coniferCount: 86, fernCount: 8),
+    );
 
-    expect(find.text('Flowers · 1,421'), findsOneWidget);
-    expect(find.text('Gymnosperms · 86'), findsOneWidget);
+    expect(find.text('Flowers'), findsOneWidget);
+    expect(find.text('Gymnosperms'), findsOneWidget);
+    expect(find.text('Ferns'), findsOneWidget);
+    expect(find.text('1,421'), findsOneWidget);
+    expect(find.text('86'), findsOneWidget);
+    expect(find.text('8'), findsOneWidget);
+    _expectKindCountCorner(tester, '1,421', 'Flowers');
+    _expectKindCountCorner(tester, '86', 'Gymnosperms');
+    _expectKindCountCorner(tester, '8', 'Ferns');
     expect(find.text('None of these? Continue'), findsOneWidget);
     expect(find.textContaining('1421'), findsNothing);
   });
@@ -446,7 +456,8 @@ void main() {
     await _pump(tester, _page(catalogCount: 1421, coniferCount: 86));
 
     expect(find.text('None of these? Continue'), findsOneWidget);
-    expect(find.text('Flowers · 1,421'), findsOneWidget);
+    expect(find.text('Flowers'), findsOneWidget);
+    expect(find.text('1,421'), findsOneWidget);
 
     await tester.tap(find.text('None of these? Continue'));
     await tester.pumpAndSettle();
@@ -1071,6 +1082,7 @@ Widget _page({
   Map<String, int>? colorCounts = const {},
   int? catalogCount,
   int? coniferCount,
+  int? fernCount,
   List<GuideFind>? finds = const [],
   List<GuideListCover>? lists = const [],
   bool listsFailed = false,
@@ -1106,6 +1118,7 @@ Widget _page({
         colorCounts: colorCounts,
         catalogCount: catalogCount,
         coniferCount: coniferCount,
+        fernCount: fernCount,
         lists: lists,
         listsFailed: listsFailed,
         onRetryLists: onRetryLists,
@@ -1117,6 +1130,18 @@ Widget _page({
       ),
     ),
   );
+}
+
+void _expectKindCountCorner(WidgetTester tester, String count, String label) {
+  final countRect = tester.getRect(find.text(count));
+  final labelRect = tester.getRect(find.text(label));
+  expect(countRect.top, lessThan(labelRect.top));
+  expect(countRect.center.dx, greaterThan(labelRect.center.dx));
+  final countSize = tester.widget<Text>(find.text(count)).style?.fontSize;
+  final labelSize = tester.widget<Text>(find.text(label)).style?.fontSize;
+  expect(countSize, isNotNull);
+  expect(labelSize, isNotNull);
+  expect(countSize!, lessThan(labelSize!));
 }
 
 Future<void> _pump(WidgetTester tester, Widget page) async {

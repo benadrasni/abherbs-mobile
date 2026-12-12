@@ -552,7 +552,7 @@ class _KeyCardState extends State<_KeyCard> {
           const SizedBox(height: 12),
           _KindSwitch(
             choices: [
-              // A later kind is another entry. The title carries its count.
+              // A later kind is another entry. Its count sits in the corner.
               _KindChoice(
                 label: s.guide_kind_flowers,
                 count: widget.catalogCount,
@@ -775,15 +775,14 @@ class _KindChoice {
   });
 }
 
-/// Kind-switch title: the name, then that kind's plant count.
+/// Plant count drawn in the upper corner of a kind button.
 ///
-/// A later kind uses the same title. The count stays off the skip line.
-String guideKindButtonTitle(BuildContext context, String label, int? count) {
-  if (count == null) return label;
-  final formatted = NumberFormat.decimalPattern(
+/// Null stays off the button. The name is a separate, larger label.
+String? guideKindCountLabel(BuildContext context, int? count) {
+  if (count == null) return null;
+  return NumberFormat.decimalPattern(
     Localizations.localeOf(context).toString(),
   ).format(count);
-  return '$label · $formatted';
 }
 
 class _KindSwitch extends StatelessWidget {
@@ -816,6 +815,8 @@ class _KindSwitch extends StatelessWidget {
     _KindChoice choice,
   ) {
     final on = choice.selected;
+    final countLabel = guideKindCountLabel(context, choice.count);
+    final nameColor = on ? colors.onMoss : colors.ink;
     return Expanded(
       child: Semantics(
         button: true,
@@ -827,18 +828,38 @@ class _KindSwitch extends StatelessWidget {
             onTap: on ? null : choice.onTap,
             borderRadius: BorderRadius.circular(10),
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
-              child: Text(
-                guideKindButtonTitle(context, choice.label, choice.count),
-                textAlign: TextAlign.center,
-                maxLines: 2,
-                style: TextStyle(
-                  fontFamily: GuideType.sans,
-                  fontWeight: FontWeight.w600,
-                  fontSize: 13,
-                  height: 1.15,
-                  color: on ? colors.onMoss : colors.ink,
-                ),
+              padding: const EdgeInsetsDirectional.fromSTEB(4, 2, 4, 6),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Align(
+                    alignment: AlignmentDirectional.centerEnd,
+                    child: countLabel == null
+                        ? const SizedBox(height: 12)
+                        : Text(
+                            countLabel,
+                            maxLines: 1,
+                            style: TextStyle(
+                              fontFamily: GuideType.sans,
+                              fontWeight: FontWeight.w600,
+                              fontSize: 10,
+                              color: on ? colors.onMoss : colors.ink3,
+                            ),
+                          ),
+                  ),
+                  Text(
+                    choice.label,
+                    textAlign: TextAlign.center,
+                    maxLines: 2,
+                    style: TextStyle(
+                      fontFamily: GuideType.sans,
+                      fontWeight: FontWeight.w600,
+                      fontSize: 13,
+                      height: 1.15,
+                      color: nameColor,
+                    ),
+                  ),
+                ],
               ),
             ),
           ),
