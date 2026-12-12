@@ -45,6 +45,43 @@ void main() {
     expect(guideKeyCount([ginkgo, maple], colorId: '2'), 0);
   });
 
+  test('a plant with a frond code stays out of the flower and conifer keys', () {
+    final fern = GuideKeyPlant(
+      id: '2000',
+      name: 'Dryopteris filix-mas',
+      colors: const {},
+      habitats: const {'4'},
+      petals: const {},
+      regions: const {'11'},
+      fronds: const {'1'},
+      sori: const {'1'},
+      photoPath: null,
+      floweringFrom: 6,
+      floweringTo: 9,
+      cultivated: false,
+    );
+    final maple = GuideKeyPlant(
+      id: '1',
+      name: 'Acer campestre',
+      colors: const {'5'},
+      habitats: const {'4'},
+      petals: const {'2'},
+      regions: const {'11'},
+      photoPath: null,
+      floweringFrom: 5,
+      floweringTo: 6,
+      cultivated: false,
+    );
+    expect(guideKeyPlantMatches(fern), isFalse);
+    expect(guideConiferMatches(fern), isFalse);
+    expect(guideFernMatches(fern, frondId: '1', sorusId: '1'), isTrue);
+    expect(guideFernMatches(fern, frondId: '5'), isFalse);
+    expect(guideFernMatches(maple), isFalse);
+    expect(guideFernCount([fern, maple]), 1);
+    expect(guideKeyCount([fern, maple]), 1);
+    expect(guideFernList([fern, maple]).map((plant) => plant.name), ['Dryopteris filix-mas']);
+  });
+
   test('a stored vernacular replaces the Latin name on a key result', () {
     final plant = GuideKeyPlant(
       id: '9',

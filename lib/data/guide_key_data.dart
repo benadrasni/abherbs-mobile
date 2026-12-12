@@ -14,6 +14,8 @@ const guideHabitatIds = ['4', '1', '7', '8', '3', '9', '5', '10'];
 const guidePetalIds = ['1', '2', '3', '4'];
 const guideLeafIds = ['1', '2', '3', '4', '5'];
 const guideConeIds = ['1', '2', '3'];
+const guideFrondIds = ['1', '2', '3', '4', '5'];
+const guideSorusIds = ['1', '2', '3', '4'];
 
 class GuideColorCounts {
   final Map<String, int> byColor;
@@ -264,6 +266,113 @@ Future<Map<String, int>> loadConiferRegionCounts({
         leafId: leafId,
         habitatId: habitatId,
         coneId: coneId,
+        regionId: id.isEmpty ? null : id,
+      ),
+  };
+}
+
+class GuideFrondCounts {
+  final int total;
+  final Map<String, int> byFrond;
+
+  const GuideFrondCounts({required this.total, required this.byFrond});
+}
+
+/// Frond counts for the fern key. Headers only: there is no frond index.
+Future<GuideFrondCounts> loadFrondCounts() async {
+  final plants = await loadGuideKeyPlants();
+  return GuideFrondCounts(
+    total: guideFernCount(plants),
+    byFrond: {
+      for (final id in guideFrondIds)
+        id: guideFernCount(plants, frondId: id),
+    },
+  );
+}
+
+Future<GuideHabitatCounts> loadFernHabitatCounts(String frondId) async {
+  final plants = await loadGuideKeyPlants();
+  return GuideHabitatCounts(
+    total: guideFernCount(plants, frondId: frondId),
+    byHabitat: {
+      for (final id in guideHabitatIds)
+        id: guideFernCount(plants, frondId: frondId, habitatId: id),
+    },
+  );
+}
+
+class GuideSorusCounts {
+  final int total;
+  final Map<String, int> bySorus;
+
+  const GuideSorusCounts({required this.total, required this.bySorus});
+}
+
+Future<GuideSorusCounts> loadSorusCounts(
+  String frondId,
+  String? habitatId,
+) async {
+  final plants = await loadGuideKeyPlants();
+  return GuideSorusCounts(
+    total: guideFernCount(
+      plants,
+      frondId: frondId,
+      habitatId: habitatId,
+    ),
+    bySorus: {
+      for (final id in guideSorusIds)
+        id: guideFernCount(
+          plants,
+          frondId: frondId,
+          habitatId: habitatId,
+          sorusId: id,
+        ),
+    },
+  );
+}
+
+Future<List<GuideResultPlant>> loadFernResults({
+  required String frondId,
+  String? habitatId,
+  required String sorusId,
+  String? regionId,
+  required String languageCode,
+}) async {
+  final matched = guideFernList(
+    await loadGuideKeyPlants(),
+    frondId: frondId,
+    habitatId: habitatId,
+    sorusId: sorusId,
+    regionId: regionId,
+  );
+  final lang = getLanguageCode(languageCode);
+  final labels = await guidePhoneLabelsFor(lang);
+  return [
+    for (final plant in matched)
+      plant.toResult(
+        label: guideResultLabel(
+          plant.name,
+          stored: labels,
+          cached: translationCache[plant.name],
+        ),
+      ),
+  ];
+}
+
+Future<Map<String, int>> loadFernRegionCounts({
+  required String frondId,
+  String? habitatId,
+  required String sorusId,
+}) async {
+  final plants = await loadGuideKeyPlants();
+  final ids = ['', ...guideAllRegionIds];
+  return {
+    for (final id in ids)
+      id: guideFernCount(
+        plants,
+        frondId: frondId,
+        habitatId: habitatId,
+        sorusId: sorusId,
         regionId: id.isEmpty ? null : id,
       ),
   };

@@ -2,6 +2,7 @@ import 'package:abherbs_flutter/key/filter_utils.dart';
 import 'package:abherbs_flutter/generated/l10n.dart';
 import 'package:abherbs_flutter/data/guide_data.dart';
 import 'package:abherbs_flutter/key/conifer.dart';
+import 'package:abherbs_flutter/key/fern.dart';
 import 'package:abherbs_flutter/shell/guide_theme.dart';
 import 'package:abherbs_flutter/shell/guide_widgets.dart';
 import 'package:abherbs_flutter/key/habitat_glyphs.dart';
@@ -63,6 +64,10 @@ class GuideHabitatPage extends StatefulWidget {
   final bool conifers;
   final String leafId;
 
+  /// Fern key. [frondId] is the frond chosen on Find. Empty means every fern.
+  final bool ferns;
+  final String frondId;
+
   const GuideHabitatPage({
     super.key,
     required this.colorId,
@@ -71,6 +76,8 @@ class GuideHabitatPage extends StatefulWidget {
     this.loadCounts = loadHabitatCounts,
     this.conifers = false,
     this.leafId = '',
+    this.ferns = false,
+    this.frondId = '',
   });
 
   @override
@@ -97,7 +104,8 @@ class _GuideHabitatPageState extends State<GuideHabitatPage> {
       _failed = false;
     }
     if ((widget.colorId != oldWidget.colorId ||
-            widget.leafId != oldWidget.leafId) &&
+            widget.leafId != oldWidget.leafId ||
+            widget.frondId != oldWidget.frondId) &&
         widget.counts == null) {
       _counts = null;
       _failed = false;
@@ -127,7 +135,9 @@ class _GuideHabitatPageState extends State<GuideHabitatPage> {
     if (counts == null && !_failed) return;
     final remaining = counts?.byHabitat[id];
     if (remaining != null && remaining <= 0) {
-      if (widget.conifers) {
+      if (widget.ferns) {
+        guideNoFerns(context);
+      } else if (widget.conifers) {
         guideNoConifers(context);
       } else {
         guideNoFlowers(context);
@@ -141,7 +151,9 @@ class _GuideHabitatPageState extends State<GuideHabitatPage> {
     final counts = _counts;
     if (counts == null && !_failed) return;
     if (counts != null && counts.total <= 0) {
-      if (widget.conifers) {
+      if (widget.ferns) {
+        guideNoFerns(context);
+      } else if (widget.conifers) {
         guideNoConifers(context);
       } else {
         guideNoFlowers(context);
@@ -159,17 +171,24 @@ class _GuideHabitatPageState extends State<GuideHabitatPage> {
     final leafName = widget.conifers
         ? guideCap(guideLeafName(strings, widget.leafId))
         : '';
+    final frondName = widget.ferns
+        ? guideCap(guideFrondName(strings, widget.frondId))
+        : '';
     return GuideKeyScaffold(
       withTabs: true,
       child: ListView(
         padding: const EdgeInsets.only(bottom: 20),
         children: [
           GuideBackButton(
-            label: widget.conifers
-                ? strings.guide_back_leaves
-                : guideCap(strings.filter_color),
+            label: widget.ferns
+                ? strings.guide_back_fronds
+                : widget.conifers
+                    ? strings.guide_back_leaves
+                    : guideCap(strings.filter_color),
           ),
-          if (colorName.isNotEmpty || leafName.isNotEmpty) ...[
+          if (colorName.isNotEmpty ||
+              leafName.isNotEmpty ||
+              frondName.isNotEmpty) ...[
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 20),
               child: Wrap(
@@ -186,6 +205,12 @@ class _GuideHabitatPageState extends State<GuideHabitatPage> {
                     GuideFilterPill(
                       label: leafName,
                       leading: GuideLeafGlyph(id: widget.leafId, size: 16),
+                      onPressed: () => Navigator.maybePop(context),
+                    ),
+                  if (frondName.isNotEmpty)
+                    GuideFilterPill(
+                      label: frondName,
+                      leading: GuideFrondGlyph(id: widget.frondId, size: 16),
                       onPressed: () => Navigator.maybePop(context),
                     ),
                 ],
@@ -266,7 +291,7 @@ class _GuideHabitatPageState extends State<GuideHabitatPage> {
           columns: perRow,
           counts: _counts,
           // A conifer leaf or cone with no plants fades. Flower places stay as they are.
-          fadeEmpty: widget.conifers,
+          fadeEmpty: widget.conifers || widget.ferns,
           onPick: _pick,
         ),
       );
@@ -276,6 +301,10 @@ class _GuideHabitatPageState extends State<GuideHabitatPage> {
 
   String _skipLabel(S strings, String colorName) {
     final total = _counts?.total;
+    if (widget.ferns) {
+      if (total == null) return strings.guide_habitat_skip_ferns;
+      return strings.guide_habitat_skip_ferns_count(total);
+    }
     if (widget.conifers) {
       if (total == null) return strings.guide_habitat_skip_conifers;
       return strings.guide_habitat_skip_conifers_count(total);

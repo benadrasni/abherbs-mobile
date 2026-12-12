@@ -8,6 +8,7 @@ import 'package:abherbs_flutter/data/guide_results.dart';
 import 'package:abherbs_flutter/shell/guide_theme.dart';
 import 'package:abherbs_flutter/shell/guide_widgets.dart';
 import 'package:abherbs_flutter/key/conifer.dart';
+import 'package:abherbs_flutter/key/fern.dart';
 import 'package:abherbs_flutter/key/habitat_page.dart';
 import 'package:abherbs_flutter/key/petal_page.dart';
 import 'package:abherbs_flutter/purchase/purchases.dart';
@@ -72,6 +73,11 @@ class GuideResultsPage extends StatefulWidget {
   final bool conifer;
   final String leafId;
   final String coneId;
+
+  /// Fern key. Frond and sorus replace color and petal on the pills.
+  final bool fern;
+  final String frondId;
+  final String sorusId;
   final List<GuideResultPlant>? initialPlants;
   final GuideResultPrefs? initialPrefs;
   final Set<String>? initialSeen;
@@ -104,6 +110,9 @@ class GuideResultsPage extends StatefulWidget {
     this.conifer = false,
     this.leafId = '',
     this.coneId = '',
+    this.fern = false,
+    this.frondId = '',
+    this.sorusId = '',
     required this.loadResults,
     required this.loadPrefs,
     required this.savePrefs,
@@ -458,6 +467,48 @@ class _GuideResultsPageState extends State<GuideResultsPage> {
               children: [
                 if (_isList)
                   _listHead(strings, arranged.plants.length, seenCount)
+                else if (widget.fern) ...[
+                  GuideBackButton(label: strings.guide_back_sori),
+                  if (widget.frondId.isNotEmpty ||
+                      widget.habitatId != null ||
+                      widget.sorusId.isNotEmpty) ...[
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 20),
+                      child: Wrap(
+                        spacing: 6,
+                        runSpacing: 6,
+                        children: [
+                          if (widget.frondId.isNotEmpty)
+                            GuideFilterPill(
+                              label: guideCap(
+                                guideFrondName(strings, widget.frondId),
+                              ),
+                              leading: GuideFrondGlyph(
+                                id: widget.frondId,
+                                size: 16,
+                              ),
+                              onPressed: () => popGuideKeyToFind(context),
+                            ),
+                          if (widget.habitatId != null)
+                            GuideFilterPill(
+                              label: guideCap(
+                                guideHabitatName(strings, widget.habitatId!),
+                              ),
+                              onPressed: () => popGuideKeyToHabitat(context),
+                            ),
+                          if (widget.sorusId.isNotEmpty)
+                            GuideFilterPill(
+                              label: guideCap(
+                                guideSorusName(strings, widget.sorusId),
+                              ),
+                              onPressed: () => Navigator.maybePop(context),
+                            ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 14),
+                  ],
+                ]
                 else if (widget.conifer) ...[
                   GuideBackButton(label: strings.guide_back_cones),
                   if (widget.leafId.isNotEmpty ||

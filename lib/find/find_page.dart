@@ -4,6 +4,7 @@ import 'package:abherbs_flutter/shell/guide_analytics.dart';
 import 'package:abherbs_flutter/camera/guide_camera.dart';
 import 'package:abherbs_flutter/data/guide_data.dart';
 import 'package:abherbs_flutter/key/conifer.dart';
+import 'package:abherbs_flutter/key/fern.dart';
 import 'package:abherbs_flutter/person/guide_person.dart';
 import 'package:abherbs_flutter/shell/guide_theme.dart';
 import 'package:abherbs_flutter/shell/guide_widgets.dart';
@@ -19,6 +20,9 @@ class FindPage extends StatelessWidget {
 
   /// Gymnosperms, counted once. Null until that count has loaded.
   final int? coniferCount;
+
+  /// Ferns, counted once. Null until that count has loaded.
+  final int? fernCount;
   final List<GuideListCover>? lists;
 
   /// The list read threw. [lists] stays null; an empty list is a real answer.
@@ -38,6 +42,7 @@ class FindPage extends StatelessWidget {
     required this.colorCounts,
     this.catalogCount,
     this.coniferCount,
+    this.fernCount,
     required this.lists,
     this.listsFailed = false,
     this.onRetryLists,
@@ -119,6 +124,7 @@ class FindPage extends StatelessWidget {
               colorCounts: colorCounts,
               catalogCount: catalogCount,
               coniferCount: coniferCount,
+              fernCount: fernCount,
             ),
           )
         else if (window.tablet)
@@ -138,6 +144,7 @@ class FindPage extends StatelessWidget {
                   colorCounts: colorCounts,
                   catalogCount: catalogCount,
                   coniferCount: coniferCount,
+                  fernCount: fernCount,
                 ),
               ),
             ],
@@ -149,6 +156,7 @@ class FindPage extends StatelessWidget {
             colorCounts: colorCounts,
             catalogCount: catalogCount,
             coniferCount: coniferCount,
+            fernCount: fernCount,
           ),
         ],
         if (window.wide && seen != null)
@@ -442,17 +450,19 @@ double _oneLineWidth(BuildContext context, String text, TextStyle style) {
   return width;
 }
 
-enum _KeyKind { flowers, conifers }
+enum _KeyKind { flowers, conifers, ferns }
 
 class _KeyCard extends StatefulWidget {
   final Map<String, int>? colorCounts;
   final int? catalogCount;
   final int? coniferCount;
+  final int? fernCount;
 
   const _KeyCard({
     required this.colorCounts,
     required this.catalogCount,
     required this.coniferCount,
+    required this.fernCount,
   });
 
   @override
@@ -464,6 +474,9 @@ class _KeyCardState extends State<_KeyCard> {
   GuideLeafCounts? _leaves;
   bool _leafFailed = false;
   bool _loadingLeaves = false;
+  GuideFrondCounts? _fronds;
+  bool _frondFailed = false;
+  bool _loadingFronds = false;
 
   void _showFlowers() {
     setState(() => _kind = _KeyKind.flowers);
@@ -472,6 +485,11 @@ class _KeyCardState extends State<_KeyCard> {
   void _showConifers() {
     setState(() => _kind = _KeyKind.conifers);
     if (_leaves == null && !_loadingLeaves) _loadLeaves();
+  }
+
+  void _showFerns() {
+    setState(() => _kind = _KeyKind.ferns);
+    if (_fronds == null && !_loadingFronds) _loadFronds();
   }
 
   Future<void> _loadLeaves() async {
@@ -494,11 +512,32 @@ class _KeyCardState extends State<_KeyCard> {
     }
   }
 
+  Future<void> _loadFronds() async {
+    _loadingFronds = true;
+    try {
+      final counts = await loadFrondCounts();
+      if (!mounted) return;
+      setState(() {
+        _fronds = counts;
+        _frondFailed = false;
+        _loadingFronds = false;
+      });
+    } catch (error) {
+      debugPrint('guide frond counts: $error');
+      if (!mounted) return;
+      setState(() {
+        _frondFailed = true;
+        _loadingFronds = false;
+      });
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final colors = GuideColors.of(context);
     final s = S.of(context);
     final flowers = _kind == _KeyKind.flowers;
+    final ferns = _kind == _KeyKind.ferns;
     return Padding(
       padding: const EdgeInsetsDirectional.fromSTEB(20, 22, 20, 0),
       child: Column(
@@ -523,14 +562,22 @@ class _KeyCardState extends State<_KeyCard> {
               _KindChoice(
                 label: s.guide_kind_conifers,
                 count: widget.coniferCount ?? _leaves?.total,
-                selected: !flowers,
+                selected: _kind == _KeyKind.conifers,
                 onTap: _showConifers,
+              ),
+              _KindChoice(
+                label: s.guide_kind_ferns,
+                count: widget.fernCount ?? _fronds?.total,
+                selected: ferns,
+                onTap: _showFerns,
               ),
             ],
           ),
           const SizedBox(height: 14),
           if (flowers)
             ..._flowerBody(context, colors, s)
+          else if (ferns)
+            ..._fernBody(context, colors, s)
           else
             ..._coniferBody(context, colors, s),
         ],
@@ -651,6 +698,67 @@ class _KeyCardState extends State<_KeyCard> {
       ),
     ];
   }
+
+  List<Widget> _fernBody(BuildContext context, GuideColors colors, S s) {
+    final total = _fronds?.total ?? widget.fernCount;
+    return [
+      Text(s.guide_frond_question, style: GuideType.question(colors)),
+      const SizedBox(height: 6),
+      Text(
+        s.guide_frond_hint,
+        style: TextStyle(fontSize: 13, height: 1.4, color: colors.ink3),
+      ),
+      const SizedBox(height: 14),
+      Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          for (final id in guideFrondIds)
+            Expanded(
+              child: _FrondChoice(
+                id: id,
+                count: _frondFailed ? null : _fronds?.byFrond[id],
+                onTap: () {
+                  final count = _fronds?.byFrond[id];
+                  if (count != null && count <= 0) {
+                    guideNoFerns(context);
+                    return;
+                  }
+                  openGuideFern(context, id);
+                },
+              ),
+            ),
+        ],
+      ),
+      const SizedBox(height: 8),
+      SizedBox(
+        width: double.infinity,
+        child: TextButton(
+          onPressed: () {
+            if (total != null && total <= 0) {
+              guideNoFerns(context);
+              return;
+            }
+            openGuideFern(context, '');
+          },
+          style: TextButton.styleFrom(
+            foregroundColor: colors.moss,
+            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+            minimumSize: Size.zero,
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 0),
+            textStyle: const TextStyle(
+              fontFamily: GuideType.sans,
+              fontSize: 14,
+              fontWeight: FontWeight.w500,
+            ),
+          ),
+          child: Text(
+            s.guide_leaf_skip,
+            textAlign: TextAlign.center,
+          ),
+        ),
+      ),
+    ];
+  }
 }
 
 class _KindChoice {
@@ -723,10 +831,12 @@ class _KindSwitch extends StatelessWidget {
               child: Text(
                 guideKindButtonTitle(context, choice.label, choice.count),
                 textAlign: TextAlign.center,
+                maxLines: 2,
                 style: TextStyle(
                   fontFamily: GuideType.sans,
                   fontWeight: FontWeight.w600,
-                  fontSize: 14,
+                  fontSize: 13,
+                  height: 1.15,
                   color: on ? colors.onMoss : colors.ink,
                 ),
               ),
@@ -779,6 +889,75 @@ class _LeafChoice extends StatelessWidget {
                       ),
                       Text(
                         guideLeafExample(strings, id),
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          fontSize: 11,
+                          height: 1.15,
+                          color: colors.ink3,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                if (count != null)
+                  PositionedDirectional(
+                    top: 0,
+                    end: 2,
+                    child: Text(
+                      '$count',
+                      style: TextStyle(fontSize: 11, color: colors.ink3),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _FrondChoice extends StatelessWidget {
+  final String id;
+  final int? count;
+  final VoidCallback onTap;
+
+  const _FrondChoice({
+    required this.id,
+    required this.count,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = GuideColors.of(context);
+    final strings = S.of(context);
+    final empty = count == 0;
+    return Opacity(
+      opacity: empty ? 0.38 : 1,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 2),
+        child: Material(
+          color: Colors.transparent,
+          borderRadius: BorderRadius.circular(14),
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: onTap,
+            child: Stack(
+              children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(2, 18, 2, 4),
+                  child: Column(
+                    children: [
+                      GuideFrondGlyph(id: id, size: 46),
+                      const SizedBox(height: 4),
+                      Text(
+                        guideCap(guideFrondName(strings, id)),
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(fontSize: 12, height: 1.15),
+                      ),
+                      Text(
+                        guideFrondExample(strings, id),
                         textAlign: TextAlign.center,
                         style: TextStyle(
                           fontSize: 11,

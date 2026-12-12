@@ -687,7 +687,7 @@ class _GuideSpeciesPageState extends State<GuideSpeciesPage> {
       if (notes != null) (id: 'trivia', label: strings.guide_notes),
       for (final section in species.sections)
         if (section.id != 'trivia' && section.id != 'herbalism')
-          (id: section.id, label: _sectionTitle(strings, section.id)),
+          (id: section.id, label: _sectionTitle(strings, section.id, fern: species.fern)),
       if (uses != null) (id: 'herbalism', label: strings.plant_herbalism),
       (id: 'taxonomy', label: strings.guide_taxonomy),
       (id: 'distribution', label: strings.guide_distribution),
@@ -755,17 +755,20 @@ class _GuideSpeciesPageState extends State<GuideSpeciesPage> {
           SliverToBoxAdapter(
             child: _Section(
               key: _sectionKeys[section.id],
-              title: _sectionTitle(strings, section.id),
+              title: _sectionTitle(strings, section.id, fern: species.fern),
               text: section.text,
               warn: section.id == 'toxicity',
-              onOpen: section.id == 'flower' || section.id == 'inflorescence'
+              onOpen: !species.fern &&
+                      (section.id == 'flower' || section.id == 'inflorescence')
                   ? () => _openSchema(context, species, section.id)
                   : null,
-              linkKey: section.id == 'flower'
-                  ? guideSchemaFlowerKey
-                  : section.id == 'inflorescence'
-                      ? guideSchemaInflorescenceKey
-                      : null,
+              linkKey: species.fern
+                  ? null
+                  : section.id == 'flower'
+                      ? guideSchemaFlowerKey
+                      : section.id == 'inflorescence'
+                          ? guideSchemaInflorescenceKey
+                          : null,
             ),
           ),
       if (uses != null)
@@ -921,7 +924,17 @@ void _openSchema(BuildContext context, GuideSpecies species, String id) {
   );
 }
 
-String _sectionTitle(S strings, String id) {
+String _sectionTitle(S strings, String id, {bool fern = false}) {
+  if (fern) {
+    switch (id) {
+      case 'flower':
+        return strings.plant_sori;
+      case 'inflorescence':
+        return strings.plant_fertile_frond;
+      case 'fruit':
+        return strings.plant_spores;
+    }
+  }
   switch (id) {
     case 'flower':
       return strings.plant_flower;
@@ -1778,8 +1791,12 @@ class _Facts extends StatelessWidget {
                   children: [
                     Text(
                       range.isEmpty
-                          ? strings.plant_flower
-                          : strings.guide_flowers(range),
+                          ? (species.fern
+                              ? strings.plant_spores
+                              : strings.plant_flower)
+                          : (species.fern
+                              ? strings.guide_spores(range)
+                              : strings.guide_flowers(range)),
                       style: GuideType.eyebrow(colors),
                     ),
                     const SizedBox(height: 6),

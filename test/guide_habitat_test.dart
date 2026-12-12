@@ -148,6 +148,38 @@ void main() {
     expect(picked, '4');
   });
 
+  testWidgets('a fern place with no plants is dimmed', (tester) async {
+    String? picked = 'unset';
+    await _pump(
+      tester,
+      _app(
+        GuideHabitatPage(
+          colorId: '',
+          ferns: true,
+          frondId: '1',
+          counts: _counts(coast: 0),
+          onContinue: (id) => picked = id ?? 'skipped',
+        ),
+      ),
+    );
+
+    expect(find.text('Fronds'), findsOneWidget);
+    expect(
+      find.text('In a garden, or not sure? Show all 100 ferns'),
+      findsOneWidget,
+    );
+    expect(_tileOpacity(tester, 'Coast'), 0.38);
+
+    await tester.ensureVisible(find.text('Coast'));
+    await tester.tap(find.text('Coast'));
+    await tester.pump();
+    expect(
+      find.text('There are no ferns matching criteria.'),
+      findsOneWidget,
+    );
+    expect(picked, 'unset');
+  });
+
   testWidgets('a place with no flowers stays on this step', (tester) async {
     String? picked = 'unset';
     await _pump(

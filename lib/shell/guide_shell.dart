@@ -53,6 +53,7 @@ class _GuideShellState extends State<GuideShell> with WidgetsBindingObserver {
   Map<String, int>? _colorCounts;
   int? _catalogCount;
   int? _coniferCount;
+  int? _fernCount;
   List<GuideListCover>? _lists;
 
   /// The list read threw. Distinct from an empty catalog, which is [_lists]
@@ -103,6 +104,7 @@ class _GuideShellState extends State<GuideShell> with WidgetsBindingObserver {
     _watchSeenRemote();
     _loadColors();
     _loadConifers();
+    _loadFerns();
     unawaited(_checkVersion());
   }
 
@@ -447,6 +449,16 @@ class _GuideShellState extends State<GuideShell> with WidgetsBindingObserver {
     }
   }
 
+  Future<void> _loadFerns() async {
+    try {
+      final counts = await loadFrondCounts();
+      if (!mounted) return;
+      setState(() => _fernCount = counts.total);
+    } catch (error) {
+      debugPrint('guide ferns: $error');
+    }
+  }
+
   void _onFavoriteIds() {
     unawaited(_refreshFavoriteCover());
   }
@@ -730,6 +742,7 @@ class _GuideShellState extends State<GuideShell> with WidgetsBindingObserver {
                 colorCounts: _colorCounts,
                 catalogCount: _catalogCount,
                 coniferCount: _coniferCount,
+                fernCount: _fernCount,
                 lists: _lists,
                 listsFailed: _listsFailed,
                 onRetryLists: _loadLists,

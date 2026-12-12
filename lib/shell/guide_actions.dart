@@ -8,6 +8,7 @@ import 'package:abherbs_flutter/data/guide_location.dart';
 import 'package:abherbs_flutter/person/guide_person.dart';
 import 'package:abherbs_flutter/data/guide_results.dart';
 import 'package:abherbs_flutter/key/cone_page.dart';
+import 'package:abherbs_flutter/key/sorus_page.dart';
 import 'package:abherbs_flutter/key/habitat_page.dart';
 import 'package:abherbs_flutter/person/language_page.dart';
 import 'package:abherbs_flutter/book/list_page.dart';
@@ -212,6 +213,95 @@ Future<void> openGuideOffline(BuildContext context) {
         onFieldGuide: () => openGuideFieldGuide(context),
       ),
     ),
+  );
+}
+
+void openGuideFern(BuildContext context, String frondId) {
+  Navigator.push(
+    context,
+    MaterialPageRoute<void>(
+      settings: const RouteSettings(name: guideHabitatRouteName),
+      builder: (context) => GuideHabitatPage(
+        colorId: '',
+        ferns: true,
+        frondId: frondId,
+        loadCounts: (_) => loadFernHabitatCounts(frondId),
+        onContinue: (habitatId) => openGuideSorus(
+          context,
+          frondId: frondId,
+          habitatId: habitatId,
+        ),
+      ),
+    ),
+  );
+}
+
+void openGuideSorus(
+  BuildContext context, {
+  required String frondId,
+  String? habitatId,
+}) {
+  Navigator.push(
+    context,
+    MaterialPageRoute<void>(
+      settings: const RouteSettings(name: guideSorusRouteName),
+      builder: (context) => GuideSorusPage(
+        frondId: frondId,
+        habitatId: habitatId,
+        onContinue: (sorusId) => openGuideFernResults(
+          context,
+          frondId: frondId,
+          habitatId: habitatId,
+          sorusId: sorusId ?? '',
+        ),
+      ),
+    ),
+  );
+}
+
+void openGuideFernResults(
+  BuildContext context, {
+  required String frondId,
+  String? habitatId,
+  required String sorusId,
+}) {
+  final language = contentLanguage(Localizations.localeOf(context));
+  Navigator.pushAndRemoveUntil(
+    context,
+    MaterialPageRoute<void>(
+      settings: const RouteSettings(name: guideResultsRouteName),
+      builder: (context) => GuideResultsPage(
+        colorId: '',
+        habitatId: habitatId,
+        petalId: '',
+        fern: true,
+        frondId: frondId,
+        sorusId: sorusId,
+        loadResults: (regionId) => loadFernResults(
+          frondId: frondId,
+          habitatId: habitatId,
+          sorusId: sorusId,
+          regionId: regionId,
+          languageCode: language,
+        ),
+        loadPrefs: loadGuideResultPrefs,
+        savePrefs: saveGuideResultPrefs,
+        loadSeen: loadGuideSeenNames,
+        loadRegionCounts: () => loadFernRegionCounts(
+          frondId: frondId,
+          habitatId: habitatId,
+          sorusId: sorusId,
+        ),
+        locate: locateGuideRegion,
+        onOpenPlant: (context, name) => _openListedPlant(
+          context,
+          name,
+          GuidePlantSource.key,
+        ),
+        onTryPhoto: openGuideCamera,
+      ),
+    ),
+    (route) => route.settings.name != guideResultsRouteName,
   );
 }
 

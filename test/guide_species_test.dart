@@ -164,6 +164,29 @@ void main() {
       sightings: const [],
     );
     expect(species!.toxicityClass, 1);
+    expect(species.fern, isFalse);
+    expect(
+      guideIsFern({
+        '04_Ordo': 'Polypodiales',
+        '03_Familia': 'Dryopteridaceae',
+      }),
+      isTrue,
+    );
+    expect(guideIsFern({'05_Cladus': 'Lycopodiopsida'}), isTrue);
+    expect(guideIsFern({'03_Familia': 'Equisetaceae'}), isTrue);
+    expect(guideIsFern({'04_Ordo': 'Ranunculales'}), isFalse);
+    final male = assembleGuideSpecies(
+      name: 'Dryopteris filix-mas',
+      plant: {
+        'id': 2,
+        'name': 'Dryopteris filix-mas',
+        'APGIV': {'04_Ordo': 'Polypodiales'},
+      },
+      translation: PlantTranslation(),
+      vernaculars: const {},
+      sightings: const [],
+    );
+    expect(male!.fern, isTrue);
   });
 
   test('body sections skip empty text and None', () {

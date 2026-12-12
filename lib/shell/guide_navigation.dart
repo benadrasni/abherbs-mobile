@@ -6,6 +6,7 @@ enum GuideBookSegment { families, genera, lists }
 const guideHabitatRouteName = 'GuideHabitat';
 const guidePetalRouteName = 'GuidePetal';
 const guideConeRouteName = 'GuideCone';
+const guideSorusRouteName = 'GuideSorus';
 const guideResultsRouteName = 'GuideResults';
 const guideListRouteName = 'GuideList';
 const guideSpeciesRouteName = 'GuideSpecies';
@@ -69,6 +70,7 @@ bool guideIsKeyRoute(String? name) {
   return name == guideHabitatRouteName ||
       name == guidePetalRouteName ||
       name == guideConeRouteName ||
+      name == guideSorusRouteName ||
       name == guideResultsRouteName;
 }
 
@@ -94,6 +96,7 @@ void popGuideKeyToHabitat(BuildContext context) {
     final name = route.settings.name;
     return name != guidePetalRouteName &&
         name != guideConeRouteName &&
+        name != guideSorusRouteName &&
         name != guideResultsRouteName;
   });
 }

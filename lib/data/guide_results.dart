@@ -361,9 +361,13 @@ class GuideKeyPlant {
   final Set<String> petals;
   final Set<String> regions;
 
-  /// Conifer key. Empty means this plant stays in the flower key.
+  /// Conifer key. Empty means this plant is not a gymnosperm.
   final Set<String> leaves;
   final Set<String> cones;
+
+  /// Fern key. Empty means this plant is not a fern.
+  final Set<String> fronds;
+  final Set<String> sori;
   final String? photoPath;
   final int floweringFrom;
   final int floweringTo;
@@ -378,6 +382,8 @@ class GuideKeyPlant {
     required this.regions,
     this.leaves = const {},
     this.cones = const {},
+    this.fronds = const {},
+    this.sori = const {},
     required this.photoPath,
     required this.floweringFrom,
     required this.floweringTo,
@@ -438,6 +444,8 @@ List<GuideKeyPlant> readGuideKeyPlants(dynamic raw) {
       regions: guideFilterCodes(value['filterDistribution']),
       leaves: guideFilterCodes(value['filterLeaf']),
       cones: guideFilterCodes(value['filterCone']),
+      fronds: guideFilterCodes(value['filterFrond']),
+      sori: guideFilterCodes(value['filterSorus']),
       photoPath: guideStoragePath(value[firebaseAttributeUrl]),
       floweringFrom: guideResultInt(value['floweringFrom']),
       floweringTo: guideResultInt(value['floweringTo']),
@@ -467,15 +475,17 @@ bool guideKeyPlantMatches(
   String? petalId,
   String? regionId,
 }) {
-  // A plant with a leaf code is a conifer and stays out of the flower key.
-  if (plant.leaves.isNotEmpty) return false;
+  // A leaf code is a gymnosperm. A frond code is a fern. Both stay out
+  // of the flower key. An empty leaf code alone is not enough: a fern
+  // has no leaf code.
+  if (plant.leaves.isNotEmpty || plant.fronds.isNotEmpty) return false;
   return guideKeySelected(plant.colors, colorId) &&
       guideKeySelected(plant.habitats, habitatId) &&
       guideKeySelected(plant.petals, petalId) &&
       guideKeySelected(plant.regions, regionId);
 }
 
-/// The conifer key. A plant with no leaf code is a flower and stays out.
+/// The conifer key. A plant with no leaf code, or with a frond code, stays out.
 bool guideConiferMatches(
   GuideKeyPlant plant, {
   String? leafId,
@@ -483,7 +493,7 @@ bool guideConiferMatches(
   String? coneId,
   String? regionId,
 }) {
-  if (plant.leaves.isEmpty) return false;
+  if (plant.leaves.isEmpty || plant.fronds.isNotEmpty) return false;
   return guideKeySelected(plant.leaves, leafId) &&
       guideKeySelected(plant.habitats, habitatId) &&
       guideKeySelected(plant.cones, coneId) &&
@@ -527,6 +537,71 @@ List<GuideKeyPlant> guideConiferList(
         leafId: leafId,
         habitatId: habitatId,
         coneId: coneId,
+        regionId: regionId,
+      ))
+        plant,
+  ];
+  matched.sort((a, b) {
+    final left = int.tryParse(a.id);
+    final right = int.tryParse(b.id);
+    if (left != null && right != null) return left.compareTo(right);
+    return a.id.compareTo(b.id);
+  });
+  return matched;
+}
+
+/// The fern key. A plant with no frond code stays out.
+bool guideFernMatches(
+  GuideKeyPlant plant, {
+  String? frondId,
+  String? habitatId,
+  String? sorusId,
+  String? regionId,
+}) {
+  if (plant.fronds.isEmpty) return false;
+  return guideKeySelected(plant.fronds, frondId) &&
+      guideKeySelected(plant.habitats, habitatId) &&
+      guideKeySelected(plant.sori, sorusId) &&
+      guideKeySelected(plant.regions, regionId);
+}
+
+int guideFernCount(
+  Iterable<GuideKeyPlant> plants, {
+  String? frondId,
+  String? habitatId,
+  String? sorusId,
+  String? regionId,
+}) {
+  var count = 0;
+  for (final plant in plants) {
+    if (guideFernMatches(
+      plant,
+      frondId: frondId,
+      habitatId: habitatId,
+      sorusId: sorusId,
+      regionId: regionId,
+    )) {
+      count++;
+    }
+  }
+  return count;
+}
+
+/// Ferns that pass the key, in catalog-id order.
+List<GuideKeyPlant> guideFernList(
+  Iterable<GuideKeyPlant> plants, {
+  String? frondId,
+  String? habitatId,
+  String? sorusId,
+  String? regionId,
+}) {
+  final matched = [
+    for (final plant in plants)
+      if (guideFernMatches(
+        plant,
+        frondId: frondId,
+        habitatId: habitatId,
+        sorusId: sorusId,
         regionId: regionId,
       ))
         plant,

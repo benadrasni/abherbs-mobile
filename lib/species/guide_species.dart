@@ -168,6 +168,48 @@ List<String> guideInflorescenceTypes(dynamic raw) {
   ];
 }
 
+const _fernOrders = {
+  'Equisetales', 'Psilotales', 'Ophioglossales', 'Marattiales', 'Osmundales',
+  'Hymenophyllales', 'Gleicheniales', 'Schizaeales', 'Salviniales',
+  'Cyatheales', 'Polypodiales',
+  'Lycopodiales', 'Selaginellales', 'Isoetales',
+};
+
+const _fernClades = {
+  'Polypodiophyta', 'Polypodiopsida',
+  'Lycopodiophyta', 'Lycopodiopsida',
+};
+
+const _fernFamilies = {
+  'Equisetaceae', 'Psilotaceae', 'Ophioglossaceae', 'Marattiaceae', 'Osmundaceae',
+  'Hymenophyllaceae', 'Gleicheniaceae', 'Dipteridaceae', 'Matoniaceae',
+  'Schizaeaceae', 'Anemiaceae', 'Lygodiaceae', 'Marsileaceae', 'Salviniaceae',
+  'Azollaceae', 'Thyrsopteridaceae', 'Loxsomataceae', 'Culcitaceae',
+  'Plagiogyriaceae', 'Cibotiaceae', 'Metaxyaceae', 'Dicksoniaceae', 'Cyatheaceae',
+  'Saccolomataceae', 'Cystodiaceae', 'Lonchitidaceae', 'Lindsaeaceae', 'Pteridaceae',
+  'Dennstaedtiaceae', 'Cystopteridaceae', 'Rhachidosoraceae', 'Diplaziopsidaceae',
+  'Desmophlebiaceae', 'Hemidictyaceae', 'Aspleniaceae', 'Thelypteridaceae',
+  'Woodsiaceae', 'Onocleaceae', 'Blechnaceae', 'Athyriaceae', 'Didymochlaenaceae',
+  'Hypodematiaceae', 'Dryopteridaceae', 'Nephrolepidaceae', 'Lomariopsidaceae',
+  'Tectariaceae', 'Oleandraceae', 'Davalliaceae', 'Polypodiaceae',
+  'Lycopodiaceae', 'Huperziaceae', 'Selaginellaceae', 'Isoetaceae',
+};
+
+/// True when the stored path names a fern or lycophyte order, clade, or family.
+/// Same rule as ingest `constants.is_fern`.
+bool guideIsFern(dynamic apg) {
+  if (apg is! Map) return false;
+  for (final value in apg.values) {
+    final name = value?.toString() ?? '';
+    if (_fernOrders.contains(name) ||
+        _fernClades.contains(name) ||
+        _fernFamilies.contains(name)) {
+      return true;
+    }
+  }
+  return false;
+}
+
 class GuideSpecies {
   final String name;
   final String? author;
@@ -198,6 +240,10 @@ class GuideSpecies {
   /// that is not in the book.
   final String? id;
 
+  /// Polypodiopsida or Lycopodiopsida. The flower, inflorescence, and fruit
+  /// headings then read as sori, the fertile frond, and the spores.
+  final bool fern;
+
   const GuideSpecies({
     required this.name,
     required this.author,
@@ -224,6 +270,7 @@ class GuideSpecies {
     required this.sightings,
     required this.seen,
     this.id,
+    this.fern = false,
   });
 
   bool get hasVernacular => distinctVernacular(label, name) != null;
@@ -274,6 +321,7 @@ GuideSpecies? assembleGuideSpecies({
     sightings: sightings,
     seen: seen,
     id: _plantId(plant['id']),
+    fern: guideIsFern(plant['APGIV']),
   );
 }
 

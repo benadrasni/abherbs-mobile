@@ -1403,6 +1403,12 @@ void guideNoConifers(BuildContext context) {
   );
 }
 
+void guideNoFerns(BuildContext context) {
+  ScaffoldMessenger.of(context).showSnackBar(
+    SnackBar(content: Text(S.of(context).snack_no_ferns)),
+  );
+}
+
 class GuideViewSwitch extends StatelessWidget {
   final String photos;
   final String plates;
