@@ -23,11 +23,12 @@ dependencies:
   firebase_performance: 0.12.2
   firebase_app_check: 0.5.2
   cloud_functions: 7.1.0
-  google_mobile_ads: 9.1.0
+  google_mobile_ads: 9.3.0
   gma_mediation_meta: 1.7.1
   google_sign_in: 7.2.0
   sign_in_with_apple: 8.2.0
   in_app_purchase: 3.3.1
+  in_app_purchase_storekit: 0.4.17+1
   in_app_review: 2.0.12
   in_app_update: 5.0.0
   cached_network_image: 4.0.4
