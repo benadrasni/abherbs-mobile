@@ -1,6 +1,7 @@
 import 'package:abherbs_flutter/generated/l10n.dart';
 import 'package:abherbs_flutter/data/guide_data.dart';
 import 'package:abherbs_flutter/data/guide_results.dart';
+import 'package:abherbs_flutter/data/utils.dart';
 import 'package:abherbs_flutter/key/results_page.dart';
 import 'package:abherbs_flutter/shell/app_banner_ad.dart';
 import 'package:flutter/material.dart';
@@ -558,6 +559,7 @@ void main() {
     expect(find.text('Snowdrop'), findsOneWidget);
     expect(find.text('Tulip'), findsOneWidget);
     expect(find.text('✓ Seen'), findsOneWidget);
+    expect(find.byKey(const Key('guide-list-share')), findsNothing);
     expect(find.text('Any region'), findsOneWidget);
     expect(find.text('Wild and garden'), findsOneWidget);
     expect(
@@ -599,6 +601,18 @@ void main() {
     );
     expect(guideListLatin('/Bellis/list'), 'Bellis');
     expect(guideListLatin(''), '');
+    expect(
+      guideTaxonShareUrl('Bellis', GuideTaxonRank.genus, 'sk'),
+      webGenusUrl('Bellis', 'sk'),
+    );
+    expect(
+      guideTaxonShareUrl('Asteraceae', GuideTaxonRank.family, 'en'),
+      webFamilyUrl('Asteraceae', 'en'),
+    );
+    expect(
+      guideTaxonShareUrl('  ', GuideTaxonRank.genus, 'en'),
+      isNull,
+    );
   });
 
   testWidgets('landscape tablet puts four results on a row', (tester) async {
@@ -637,6 +651,7 @@ void main() {
           listTitle: 'Daisy family',
           listBackLabel: 'Book',
           listLatin: 'Asteraceae',
+          listRank: GuideTaxonRank.family,
           // July: the daisy is in flower and the snowdrop is not.
           month: 7,
           initialPlants: _sample,
@@ -657,6 +672,12 @@ void main() {
     expect(find.text('Daisy family'), findsOneWidget);
     expect(find.text('Asteraceae'), findsOneWidget);
     expect(find.text('Book'), findsOneWidget);
+    final titleBox = tester.getRect(find.text('Daisy family'));
+    final shareBox = tester.getRect(find.byKey(const Key('guide-list-share')));
+    expect(shareBox.center.dy, closeTo(titleBox.center.dy, 8));
+    expect(shareBox.left, greaterThan(titleBox.right));
+    expect(shareBox.top, lessThan(tester.getTopLeft(find.text('Asteraceae')).dy));
+    expect(find.byTooltip('Share'), findsOneWidget);
     expect(find.text('Daisy'), findsOneWidget);
     expect(find.text('✓ Seen'), findsWidgets);
     expect(find.text('Any region'), findsNothing);

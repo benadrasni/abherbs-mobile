@@ -45,7 +45,7 @@ class GuideTitleBar extends StatelessWidget {
           Expanded(child: title),
           const SizedBox(width: 12),
           if (leading != null && leadingIcon != null) ...[
-            _TitleAction(
+            GuideTitleAction(
               label: leadingLabel ?? '',
               icon: leadingIcon!,
               onPressed: leading,
@@ -53,7 +53,7 @@ class GuideTitleBar extends StatelessWidget {
             const SizedBox(width: 8),
           ],
           if (showAction)
-            _TitleAction(
+            GuideTitleAction(
               label: actionLabel,
               icon: icon,
               onPressed: onAction,
@@ -64,12 +64,13 @@ class GuideTitleBar extends StatelessWidget {
   }
 }
 
-class _TitleAction extends StatelessWidget {
+class GuideTitleAction extends StatelessWidget {
   final String label;
   final IconData icon;
   final VoidCallback onPressed;
 
-  const _TitleAction({
+  const GuideTitleAction({
+    super.key,
     required this.label,
     required this.icon,
     required this.onPressed,

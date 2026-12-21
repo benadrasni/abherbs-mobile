@@ -55,10 +55,11 @@ void openGuideSearch(
           name,
           source: GuidePlantSource.search,
         ),
-        onOpenTaxon: (context, path) => openGuideTaxon(
+        onOpenTaxon: (context, path, rank) => openGuideTaxon(
           context,
           path,
           backLabel: S.of(context).guide_back_search,
+          rank: rank,
         ),
         onOpenCamera: openGuideCamera,
       ),
@@ -72,12 +73,14 @@ void openGuideTaxon(
   String listPath, {
   String? title,
   String? backLabel,
+  GuideTaxonRank? rank,
 }) {
   openGuideTaxonList(
     context,
     listPath: listPath,
     title: title,
     backLabel: backLabel ?? S.of(context).guide_back,
+    rank: rank,
     onOpenPlant: (context, name) => openGuidePlant(
       context,
       name,
@@ -91,7 +94,14 @@ void openGuideTaxon(
 Future<void> openGuideSharedGenus(BuildContext context, String genus) async {
   final path = await loadGuideGenusListPath(genus);
   if (!context.mounted || path == null) return;
-  openGuideTaxon(context, path);
+  openGuideTaxon(context, path, rank: GuideTaxonRank.genus);
+}
+
+/// A shared family URL. The list opens when the book has that family.
+Future<void> openGuideSharedFamily(BuildContext context, String family) async {
+  final path = await loadGuideFamilyListPath(family);
+  if (!context.mounted || path == null) return;
+  openGuideTaxon(context, path, rank: GuideTaxonRank.family);
 }
 
 RouteSettings _customListSettings(String listId) {
@@ -620,6 +630,7 @@ Future<void> openGuideList(
               context,
               path,
               title: genus,
+              rank: GuideTaxonRank.genus,
             ),
           ),
         ),

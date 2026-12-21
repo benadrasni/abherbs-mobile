@@ -727,3 +727,7 @@ String webPlantUrl(String latinName, String languageCode) {
 String webGenusUrl(String genus, String languageCode) {
   return webPageUrl('genus/${Uri.encodeComponent(genus)}', languageCode);
 }
+
+String webFamilyUrl(String family, String languageCode) {
+  return webPageUrl('family/${Uri.encodeComponent(family)}', languageCode);
+}

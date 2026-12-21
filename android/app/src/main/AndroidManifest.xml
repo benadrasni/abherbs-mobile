@@ -43,9 +43,11 @@
         <!-- No screenOrientation, resizeableActivity, or aspect-ratio lock.
              Android 16 ignores those on large screens (sw >= 600dp). Phones
              stay portrait in MainActivity; a large screen rotates and resizes. -->
+        <!-- singleTask delivers a link from another app. singleTop only
+             resumes this task and the guide stays where it was. -->
         <activity
             android:name=".MainActivity"
-            android:launchMode="singleTop"
+            android:launchMode="singleTask"
             android:theme="@style/LaunchTheme"
             android:configChanges="orientation|keyboardHidden|keyboard|screenSize|smallestScreenSize|locale|layoutDirection|fontScale|screenLayout|density|uiMode"
             android:hardwareAccelerated="true"
@@ -72,7 +74,7 @@
                 <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
 
-            <!-- Species and genus pages. Each host pairs with each prefix. -->
+            <!-- Species, genus, and family pages. Each host pairs with each prefix. -->
             <intent-filter android:autoVerify="true">
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
@@ -152,6 +154,42 @@
                 <data android:pathPrefix="/id/genus/" />
                 <data android:pathPrefix="/tr/genus/" />
                 <data android:pathPrefix="/en/genus/" />
+                <data android:pathPrefix="/family/" />
+                <data android:pathPrefix="/sk/family/" />
+                <data android:pathPrefix="/de/family/" />
+                <data android:pathPrefix="/fr/family/" />
+                <data android:pathPrefix="/cs/family/" />
+                <data android:pathPrefix="/pl/family/" />
+                <data android:pathPrefix="/ru/family/" />
+                <data android:pathPrefix="/es/family/" />
+                <data android:pathPrefix="/pt/family/" />
+                <data android:pathPrefix="/ja/family/" />
+                <data android:pathPrefix="/it/family/" />
+                <data android:pathPrefix="/nl/family/" />
+                <data android:pathPrefix="/uk/family/" />
+                <data android:pathPrefix="/hu/family/" />
+                <data android:pathPrefix="/da/family/" />
+                <data android:pathPrefix="/sv/family/" />
+                <data android:pathPrefix="/no/family/" />
+                <data android:pathPrefix="/fi/family/" />
+                <data android:pathPrefix="/et/family/" />
+                <data android:pathPrefix="/lv/family/" />
+                <data android:pathPrefix="/lt/family/" />
+                <data android:pathPrefix="/hr/family/" />
+                <data android:pathPrefix="/sl/family/" />
+                <data android:pathPrefix="/sr/family/" />
+                <data android:pathPrefix="/bg/family/" />
+                <data android:pathPrefix="/ro/family/" />
+                <data android:pathPrefix="/hi/family/" />
+                <data android:pathPrefix="/ko/family/" />
+                <data android:pathPrefix="/zh/family/" />
+                <data android:pathPrefix="/zh-hans/family/" />
+                <data android:pathPrefix="/fa/family/" />
+                <data android:pathPrefix="/he/family/" />
+                <data android:pathPrefix="/ar/family/" />
+                <data android:pathPrefix="/id/family/" />
+                <data android:pathPrefix="/tr/family/" />
+                <data android:pathPrefix="/en/family/" />
             </intent-filter>
         </activity>
     </application>

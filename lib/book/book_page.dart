@@ -212,6 +212,9 @@ class _BookPageState extends State<BookPage> {
       taxon.listPath,
       title: _taxonHeading(taxon),
       backLabel: S.of(context).guide_tab_book,
+      rank: widget.segment == GuideBookSegment.families
+          ? GuideTaxonRank.family
+          : GuideTaxonRank.genus,
     );
   }
 

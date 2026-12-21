@@ -17,6 +17,7 @@ import 'package:abherbs_flutter/shell/app_banner_ad.dart';
 import 'package:abherbs_flutter/shell/review_prompt.dart';
 import 'package:flutter/material.dart';
 import 'package:permission_handler/permission_handler.dart';
+import 'package:share_plus/share_plus.dart';
 
 /// A family or genus, on the same page as the key's result list.
 /// The future completes when that page is closed.
@@ -25,6 +26,7 @@ Future<void> openGuideTaxonList(
   required String listPath,
   required String backLabel,
   String? title,
+  GuideTaxonRank? rank,
   required void Function(BuildContext context, String name) onOpenPlant,
   required Future<void> Function(BuildContext context) onTryPhoto,
 }) {
@@ -42,6 +44,7 @@ Future<void> openGuideTaxonList(
         listTitle: given.isEmpty ? latin : given,
         listBackLabel: backLabel,
         listLatin: latin.isEmpty ? null : latin,
+        listRank: rank,
         loadListTitle:
             given.isEmpty ? () => loadGuideTaxonTitle(latin, language) : null,
         loadResults: (_) => loadGuideListedPlants(
@@ -99,6 +102,9 @@ class GuideResultsPage extends StatefulWidget {
   final String? listTitle;
   final String? listBackLabel;
   final String? listLatin;
+
+  /// Set for a genus or family. Favorites and other editorial lists omit it.
+  final GuideTaxonRank? listRank;
   final String? listEmpty;
   final Future<String?> Function()? loadListTitle;
 
@@ -132,6 +138,7 @@ class GuideResultsPage extends StatefulWidget {
     this.listTitle,
     this.listBackLabel,
     this.listLatin,
+    this.listRank,
     this.listEmpty,
     this.loadListTitle,
   });
@@ -670,6 +677,28 @@ class _GuideResultsPageState extends State<GuideResultsPage> {
     );
   }
 
+  bool get _canShare {
+    final latin = widget.listLatin?.trim() ?? '';
+    return widget.listRank != null && latin.isNotEmpty;
+  }
+
+  Future<void> _shareList() async {
+    final latin = widget.listLatin?.trim() ?? '';
+    final rank = widget.listRank;
+    if (latin.isEmpty || rank == null) return;
+    final shown = (_listTitle ?? widget.listTitle ?? latin).trim();
+    final url = guideTaxonShareUrl(
+      latin,
+      rank,
+      contentLanguage(Localizations.localeOf(context)),
+    );
+    if (url == null) return;
+    await SharePlus.instance.share(ShareParams(
+      text: url,
+      subject: shown.isEmpty ? latin : shown,
+    ));
+  }
+
   Widget _listHead(S strings, int count, int seenCount) {
     final colors = GuideColors.of(context);
     final title = _listTitle ?? widget.listTitle ?? '';
@@ -689,15 +718,31 @@ class _GuideResultsPageState extends State<GuideResultsPage> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  title,
-                  style: TextStyle(
-                    fontFamily: GuideType.serif,
-                    fontWeight: FontWeight.w500,
-                    fontSize: 28,
-                    height: 1.1,
-                    color: colors.ink,
-                  ),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+                    Expanded(
+                      child: Text(
+                        title,
+                        style: TextStyle(
+                          fontFamily: GuideType.serif,
+                          fontWeight: FontWeight.w500,
+                          fontSize: 28,
+                          height: 1.1,
+                          color: colors.ink,
+                        ),
+                      ),
+                    ),
+                    if (_canShare) ...[
+                      const SizedBox(width: 12),
+                      GuideTitleAction(
+                        key: const Key('guide-list-share'),
+                        label: strings.guide_share,
+                        icon: Icons.ios_share,
+                        onPressed: () => unawaited(_shareList()),
+                      ),
+                    ],
+                  ],
                 ),
                 if (showLatin)
                   Text(

@@ -261,6 +261,25 @@ List<String> guideResultIds(dynamic value) {
   return ids;
 }
 
+/// A genus or family list. Editorial lists and the key's result list have neither.
+enum GuideTaxonRank { genus, family }
+
+/// Encyclopedia page for a genus or family list. An empty Latin name shares nothing.
+String? guideTaxonShareUrl(
+  String latin,
+  GuideTaxonRank rank,
+  String languageCode,
+) {
+  final name = latin.trim();
+  if (name.isEmpty) return null;
+  switch (rank) {
+    case GuideTaxonRank.genus:
+      return webGenusUrl(name, languageCode);
+    case GuideTaxonRank.family:
+      return webFamilyUrl(name, languageCode);
+  }
+}
+
 /// Latin name at the end of an APG list path (`…/Bellis/list`).
 String guideListLatin(String listPath) {
   final parts = [

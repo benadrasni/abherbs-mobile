@@ -127,6 +127,13 @@ class MainActivity : FlutterActivity() {
         super.onDestroy()
     }
 
+    override fun onNewIntent(intent: Intent) {
+        // A genus link opened from another app arrives here. singleTop would
+        // only resume this task and leave the guide where it was.
+        setIntent(intent)
+        super.onNewIntent(intent)
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         // Before the Flutter view is attached. Android 15+ already forces
         // edge-to-edge; this makes Android 14 and earlier match without the

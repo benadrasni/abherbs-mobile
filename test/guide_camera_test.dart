@@ -279,10 +279,29 @@ void main() {
     expect(species.candidates.map((hit) => hit.path), ['Other']);
 
     final list = guideCameraOutcome(const [
-      GuideCameraHit(latin: 'Bellis', path: 'Asteraceae/Bellis/'),
+      GuideCameraHit(
+        latin: 'Bellis',
+        path: 'Asteraceae/Bellis/',
+        familyLatin: 'Asteraceae',
+      ),
     ]);
     expect(list.kind, GuideCameraOutcomeKind.list);
     expect(list.listPath, 'Asteraceae/Bellis/');
+    expect(list.rank, GuideTaxonRank.genus);
+    final family = guideCameraOutcome(const [
+      GuideCameraHit(
+        latin: 'Asteraceae',
+        path: 'Asterales/Asteraceae/list',
+        familyLatin: 'Asteraceae',
+      ),
+    ]);
+    expect(family.rank, GuideTaxonRank.family);
+    expect(
+      guideCameraOutcome(const [
+        GuideCameraHit(latin: 'Bellis', path: 'Asteraceae/Bellis/'),
+      ]).rank,
+      isNull,
+    );
 
     final outside = guideCameraOutcome(const [
       GuideCameraHit(latin: 'Rare plant', probability: 0.8),

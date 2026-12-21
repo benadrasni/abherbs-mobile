@@ -8,6 +8,7 @@ import 'package:abherbs_flutter/key/filter_utils.dart';
 import 'package:abherbs_flutter/field_guide/field_guide_page.dart';
 import 'package:abherbs_flutter/camera/guide_camera.dart';
 import 'package:abherbs_flutter/data/guide_data.dart';
+import 'package:abherbs_flutter/data/guide_results.dart';
 import 'package:abherbs_flutter/data/guide_photo_file.dart';
 import 'package:abherbs_flutter/data/guide_photo_pick.dart';
 import 'package:abherbs_flutter/data/guide_location.dart';
@@ -825,11 +826,12 @@ class _GuideCameraPageState extends State<GuideCameraPage>
             name,
             source: GuidePlantSource.search,
           ),
-          onOpenTaxon: (context, path) {
+          onOpenTaxon: (context, path, rank) {
             openGuideTaxonList(
               context,
               listPath: path,
               backLabel: S.of(context).guide_back_search,
+              rank: rank,
               onOpenPlant: (context, name) => openGuidePlant(
                 context,
                 name,
@@ -850,7 +852,7 @@ class _GuideCameraPageState extends State<GuideCameraPage>
     );
   }
 
-  Future<void> _openList(String path) {
+  Future<void> _openList(String path, {GuideTaxonRank? rank}) {
     final action = widget.onOpenList;
     if (action != null) {
       action(path);
@@ -862,6 +864,7 @@ class _GuideCameraPageState extends State<GuideCameraPage>
         context,
         listPath: path,
         backLabel: S.of(context).guide_back,
+        rank: rank,
         onOpenPlant: (context, name) => openGuidePlant(
           context,
           name,
@@ -988,7 +991,7 @@ class _GuideCameraPageState extends State<GuideCameraPage>
           if (list == null) {
             _endNaming();
           } else {
-            await _openList(list);
+            await _openList(list, rank: outcome.rank);
           }
         case GuideCameraOutcomeKind.outside:
           await _openThenPreview(() => _pushOutside(outcome));

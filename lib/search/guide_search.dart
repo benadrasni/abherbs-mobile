@@ -528,32 +528,78 @@ void debugResetGuideApgLists() {
 
 /// APG list path for a shared genus page.
 ///
-/// Online, `search_photo/{genus}` stores that path. The key is the genus in
-/// lower case, the same key the photo index writes. Offline, the book tree
-/// already on the phone is the source. A genus the book does not list has
-/// no path.
-Future<String?> loadGuideGenusListPath(String genus) async {
-  final name = genus.trim();
+/// Online, `search_photo/{genus}` stores that path when the photo index has
+/// the genus. The key is the genus in lower case. A miss, including Fagus,
+/// reads the book tree: that tree is the list. Offline, only a tree already
+/// on the phone is read. A genus the book does not list has no path.
+Future<String?> loadGuideGenusListPath(String genus) {
+  return _loadSharedTaxonPath(
+    genus,
+    fromPhoto: genusListPathFromPhoto,
+    fromApg: genusListPathFromApg,
+  );
+}
+
+/// APG list path for a shared family page. Same sources as a genus link.
+Future<String?> loadGuideFamilyListPath(String family) {
+  return _loadSharedTaxonPath(
+    family,
+    fromPhoto: familyListPathFromPhoto,
+    fromApg: familyListPathFromApg,
+  );
+}
+
+Future<String?> _loadSharedTaxonPath(
+  String taxon, {
+  required String? Function(dynamic value, String name) fromPhoto,
+  required String? Function(dynamic apg, String name) fromApg,
+}) async {
+  final name = taxon.trim();
   if (name.isEmpty) return null;
-  if (await _bookOnPhoneOnly()) return _genusPathFromStoredApg(name);
-  final key = _genusPhotoKey(name);
-  if (key == null) return _genusPathFromStoredApg(name);
+  if (await _bookOnPhoneOnly()) return _taxonPathFromStoredApg(name, fromApg);
+  final fromIndex = await _taxonPathFromPhoto(name, fromPhoto);
+  if (fromIndex != null) return fromIndex;
+  return _taxonPathFromApg(name, fromApg);
+}
+
+Future<String?> _taxonPathFromPhoto(
+  String name,
+  String? Function(dynamic value, String name) fromPhoto,
+) async {
+  final key = _taxonPhotoKey(name);
+  if (key == null) return null;
   try {
     final snapshot = await rootReference
         .child(firebaseSearchPhoto)
         .child(key)
         .get()
         .timeout(_guideBookWait);
-    return genusListPathFromPhoto(snapshot.value, name);
+    return fromPhoto(snapshot.value, name);
   } catch (error) {
-    debugPrint('guide genus link: $error');
-    return _genusPathFromStoredApg(name);
+    debugPrint('guide taxon link: $error');
+    return null;
+  }
+}
+
+Future<String?> _taxonPathFromApg(
+  String name,
+  String? Function(dynamic apg, String name) fromApg,
+) async {
+  if (guidePathKeptSynced(apgIVReference.path)) {
+    return _taxonPathFromStoredApg(name, fromApg);
+  }
+  try {
+    final snapshot = await apgIVReference.get().timeout(_guideBookWait);
+    return fromApg(snapshot.value, name);
+  } catch (error) {
+    debugPrint('guide taxon link: $error');
+    return _taxonPathFromStoredApg(name, fromApg);
   }
 }
 
 /// Firebase child names cannot contain `. $ # [ ] /`.
-String? _genusPhotoKey(String genus) {
-  final key = genus.toLowerCase();
+String? _taxonPhotoKey(String name) {
+  final key = name.toLowerCase();
   if (key.isEmpty) return null;
   if (key.contains('.') ||
       key.contains('#') ||
@@ -566,14 +612,17 @@ String? _genusPhotoKey(String genus) {
   return key;
 }
 
-Future<String?> _genusPathFromStoredApg(String genus) async {
+Future<String?> _taxonPathFromStoredApg(
+  String name,
+  String? Function(dynamic apg, String name) fromApg,
+) async {
   if (!guidePathKeptSynced(apgIVReference.path)) return null;
   try {
     final snapshot =
         await guideServerGet(apgIVReference).timeout(_guideBookWait);
-    return genusListPathFromApg(snapshot.value, genus);
+    return fromApg(snapshot.value, name);
   } catch (error) {
-    debugPrint('guide genus link: $error');
+    debugPrint('guide taxon link: $error');
     return null;
   }
 }

@@ -278,10 +278,13 @@ class _StartupState extends State<_Startup>
 class _SharedOpen {
   final String? plant;
   final String? genus;
+  final String? family;
 
-  const _SharedOpen.plant(this.plant) : genus = null;
+  const _SharedOpen.plant(this.plant) : genus = null, family = null;
 
-  const _SharedOpen.genus(this.genus) : plant = null;
+  const _SharedOpen.genus(this.genus) : plant = null, family = null;
+
+  const _SharedOpen.family(this.family) : plant = null, genus = null;
 }
 
 _SharedOpen? _sharedOpen(Uri uri) {
@@ -289,6 +292,8 @@ _SharedOpen? _sharedOpen(Uri uri) {
   if (plant != null) return _SharedOpen.plant(plant);
   final genus = genusNameFromSharedUrl(uri);
   if (genus != null) return _SharedOpen.genus(genus);
+  final family = familyNameFromSharedUrl(uri);
+  if (family != null) return _SharedOpen.family(family);
   return null;
 }
 
@@ -717,7 +722,7 @@ class _AppState extends State<App> {
     _listenForSharedLinks();
   }
 
-  /// A shared encyclopedia URL opens that species or genus. Cold start is
+  /// A shared encyclopedia URL opens that species, genus, or family. Cold start is
   /// the initial link. A link opened while the guide is already running
   /// arrives on the stream. The same URL twice in a moment is one open.
   void _listenForSharedLinks() {
@@ -789,7 +794,12 @@ class _AppState extends State<App> {
       return;
     }
     final genus = open.genus;
-    if (genus != null) unawaited(openGuideSharedGenus(context, genus));
+    if (genus != null) {
+      unawaited(openGuideSharedGenus(context, genus));
+      return;
+    }
+    final family = open.family;
+    if (family != null) unawaited(openGuideSharedFamily(context, family));
   }
 
   @override

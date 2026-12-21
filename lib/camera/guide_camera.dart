@@ -377,6 +377,9 @@ class GuideCameraOutcome {
   /// Plant.id's probability for a catalog species, kept for the Seen card.
   final double? leadProbability;
 
+  /// Genus or family, when this photo opened a list.
+  final GuideTaxonRank? rank;
+
   const GuideCameraOutcome.species(
     String name, {
     this.candidates = const [],
@@ -385,9 +388,10 @@ class GuideCameraOutcome {
         speciesName = name,
         listPath = null,
         leading = null,
-        counted = false;
+        counted = false,
+        rank = null;
 
-  const GuideCameraOutcome.list(String path)
+  const GuideCameraOutcome.list(String path, {this.rank})
       : kind = GuideCameraOutcomeKind.list,
         speciesName = null,
         listPath = path,
@@ -403,7 +407,8 @@ class GuideCameraOutcome {
         speciesName = null,
         listPath = null,
         counted = false,
-        leadProbability = null;
+        leadProbability = null,
+        rank = null;
 
   const GuideCameraOutcome.notPlant({this.counted = false})
       : kind = GuideCameraOutcomeKind.notPlant,
@@ -411,7 +416,8 @@ class GuideCameraOutcome {
         listPath = null,
         leading = null,
         candidates = const [],
-        leadProbability = null;
+        leadProbability = null,
+        rank = null;
 
   const GuideCameraOutcome.refused(this.kind)
       : speciesName = null,
@@ -419,7 +425,23 @@ class GuideCameraOutcome {
         leading = null,
         candidates = const [],
         counted = false,
-        leadProbability = null;
+        leadProbability = null,
+        rank = null;
+}
+
+/// A photo list is the family when Plant.id's family is that name, and a
+/// genus otherwise. Without a family, the rank stays unknown.
+GuideTaxonRank? guideCameraListRank(GuideCameraHit hit) {
+  final path = hit.path;
+  if (path == null || !path.contains('/')) return null;
+  final latin = guideListLatin(path);
+  if (latin.isEmpty) return null;
+  final family = hit.familyLatin?.trim();
+  if (family == null || family.isEmpty) return null;
+  if (family.toLowerCase() == latin.toLowerCase()) {
+    return GuideTaxonRank.family;
+  }
+  return GuideTaxonRank.genus;
 }
 
 String? guideCameraSpeciesName(GuideCameraHit hit) {
@@ -467,7 +489,9 @@ GuideCameraOutcome guideCameraOutcome(
     );
   }
   final list = guideCameraListPath(lead);
-  if (list != null) return GuideCameraOutcome.list(list);
+  if (list != null) {
+    return GuideCameraOutcome.list(list, rank: guideCameraListRank(lead));
+  }
   return GuideCameraOutcome.outside(lead, candidates);
 }
 

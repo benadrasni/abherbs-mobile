@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:abherbs_flutter/generated/l10n.dart';
+import 'package:abherbs_flutter/data/guide_results.dart';
 import 'package:abherbs_flutter/search/guide_search.dart';
 import 'package:abherbs_flutter/search/search_page.dart';
 import 'package:abherbs_flutter/data/utils.dart';
@@ -298,7 +299,7 @@ void main() {
       _app(
         index: index,
         onOpenPlant: (_, name) => opened = name,
-        onOpenTaxon: (_, path) => taxonPath = path,
+        onOpenTaxon: (_, path, __) => taxonPath = path,
         onOpenCamera: (_) => camera = true,
       ),
     );
@@ -454,7 +455,7 @@ void main() {
                     loadCard: (languageCode, id) async =>
                         const GuidePlantCard(),
                     onOpenPlant: (context, name) {},
-                    onOpenTaxon: (context, path) {},
+                    onOpenTaxon: (context, path, rank) {},
                     onOpenCamera: (context) {},
                   ),
                   transitionDuration: Duration.zero,
@@ -503,7 +504,8 @@ Widget _app({
   Future<GuideSearchIndex> Function(String languageCode)? loadIndex,
   Future<GuidePlantCard> Function(String languageCode, int id)? loadCard,
   void Function(BuildContext context, String latinName)? onOpenPlant,
-  void Function(BuildContext context, String listPath)? onOpenTaxon,
+  void Function(BuildContext context, String listPath, GuideTaxonRank rank)?
+      onOpenTaxon,
   void Function(BuildContext context)? onOpenCamera,
 }) {
   return MaterialApp(
@@ -530,7 +532,7 @@ Widget _app({
             );
           },
       onOpenPlant: onOpenPlant ?? (context, name) {},
-      onOpenTaxon: onOpenTaxon ?? (context, path) {},
+      onOpenTaxon: onOpenTaxon ?? (context, path, rank) {},
       onOpenCamera: onOpenCamera ?? (context) {},
     ),
   );

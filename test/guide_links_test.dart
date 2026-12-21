@@ -13,6 +13,7 @@ void main() {
       final uri = Uri.parse(webPlantUrl(name, lang));
       expect(plantNameFromSharedUrl(uri), name, reason: lang);
       expect(genusNameFromSharedUrl(uri), isNull, reason: lang);
+      expect(familyNameFromSharedUrl(uri), isNull, reason: lang);
     }
   });
 
@@ -23,6 +24,7 @@ void main() {
       final uri = Uri.parse(webGenusUrl(genus, lang));
       expect(genusNameFromSharedUrl(uri), genus, reason: lang);
       expect(plantNameFromSharedUrl(uri), isNull, reason: lang);
+      expect(familyNameFromSharedUrl(uri), isNull, reason: lang);
     }
     expect(
       genusNameFromSharedUrl(Uri.parse(
@@ -58,6 +60,23 @@ void main() {
         'https://whatsthatflower.com/en/plant/Bellis%20perennis/',
       )),
       name,
+    );
+  });
+
+  test('a shared family url round-trips to the family', () {
+    const family = 'Rosaceae';
+    final languages = <String>['en', 'nb', ...webPathLanguages];
+    for (final lang in languages) {
+      final uri = Uri.parse(webFamilyUrl(family, lang));
+      expect(familyNameFromSharedUrl(uri), family, reason: lang);
+      expect(plantNameFromSharedUrl(uri), isNull, reason: lang);
+      expect(genusNameFromSharedUrl(uri), isNull, reason: lang);
+    }
+    expect(
+      familyNameFromSharedUrl(Uri.parse(
+        'https://abherbs-backend.web.app/family/Rosaceae/?lang=de',
+      )),
+      family,
     );
   });
 
@@ -98,6 +117,18 @@ void main() {
       }, 'Bellis'),
       isNull,
     );
+    const familyPath = 'APG IV_v3/Eukaryota/Asterales/Asteraceae/list';
+    expect(familyListPathFromApg(apg, 'Asteraceae'), familyPath);
+    expect(familyListPathFromApg(apg, 'asteraceae'), familyPath);
+    expect(familyListPathFromApg(apg, 'Bellis'), isNull);
+    expect(
+      familyListPathFromPhoto({'count': 4, 'path': familyPath}, 'Asteraceae'),
+      familyPath,
+    );
+    expect(
+      familyListPathFromPhoto({'count': 1, 'path': path}, 'Asteraceae'),
+      isNull,
+    );
   });
 
   test('other pages and hosts stay in the browser', () {
@@ -134,6 +165,28 @@ void main() {
       isNull,
     );
     expect(
+      familyNameFromSharedUrl(Uri.parse('https://whatsthatflower.com/family/')),
+      isNull,
+    );
+    expect(
+      familyNameFromSharedUrl(
+        Uri.parse('https://whatsthatflower.com/de/family/'),
+      ),
+      isNull,
+    );
+    expect(
+      familyNameFromSharedUrl(
+        Uri.parse('https://whatsthatflower.com/families/'),
+      ),
+      isNull,
+    );
+    expect(
+      familyNameFromSharedUrl(
+        Uri.parse('https://whatsthatflower.com/genus/Bellis/'),
+      ),
+      isNull,
+    );
+    expect(
       plantNameFromSharedUrl(
         Uri.parse('https://www.whatsthatflower.com/plant/Bellis%20perennis/'),
       ),
@@ -153,13 +206,16 @@ void main() {
     );
   });
 
-  test('android claims every indexed species and genus path', () {
+  test('android claims every indexed species, genus, and family path', () {
     final manifest =
         File('android/app/src/main/AndroidManifest.xml').readAsStringSync();
+    expect(manifest.contains('android:launchMode="singleTask"'), isTrue);
     expect(manifest.contains('android:pathPrefix="/plant/"'), isTrue);
     expect(manifest.contains('android:pathPrefix="/en/plant/"'), isTrue);
     expect(manifest.contains('android:pathPrefix="/genus/"'), isTrue);
     expect(manifest.contains('android:pathPrefix="/en/genus/"'), isTrue);
+    expect(manifest.contains('android:pathPrefix="/family/"'), isTrue);
+    expect(manifest.contains('android:pathPrefix="/en/family/"'), isTrue);
     expect(
       RegExp(
         'android:name="flutter_deeplinking_enabled"'
@@ -181,6 +237,11 @@ void main() {
       );
       expect(
         manifest.contains('android:pathPrefix="/$lang/genus/"'),
+        isTrue,
+        reason: lang,
+      );
+      expect(
+        manifest.contains('android:pathPrefix="/$lang/family/"'),
         isTrue,
         reason: lang,
       );

@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:abherbs_flutter/generated/l10n.dart';
 import 'package:abherbs_flutter/shell/guide_analytics.dart';
+import 'package:abherbs_flutter/data/guide_results.dart';
 import 'package:abherbs_flutter/search/guide_search.dart';
 import 'package:abherbs_flutter/shell/guide_theme.dart';
 import 'package:abherbs_flutter/shell/guide_widgets.dart';
@@ -12,7 +13,11 @@ class GuideSearchPage extends StatefulWidget {
   final bool fromBook;
   final VoidCallback? onShowFind;
   final void Function(BuildContext context, String latinName) onOpenPlant;
-  final void Function(BuildContext context, String listPath) onOpenTaxon;
+  final void Function(
+    BuildContext context,
+    String listPath,
+    GuideTaxonRank rank,
+  ) onOpenTaxon;
   final void Function(BuildContext context) onOpenCamera;
   final Future<GuideSearchIndex> Function(String languageCode) loadIndex;
   final Future<GuidePlantCard> Function(String languageCode, int id) loadCard;
@@ -234,17 +239,19 @@ class _GuideSearchPageState extends State<GuideSearchPage> {
         ],
         if (results.genera.isNotEmpty) ...[
           _SectionLabel(S.of(context).guide_search_genera),
-          for (final taxon in results.genera) _taxonRow(taxon),
+          for (final taxon in results.genera)
+            _taxonRow(taxon, GuideTaxonRank.genus),
         ],
         if (results.families.isNotEmpty) ...[
           _SectionLabel(S.of(context).guide_search_families),
-          for (final taxon in results.families) _taxonRow(taxon),
+          for (final taxon in results.families)
+            _taxonRow(taxon, GuideTaxonRank.family),
         ],
       ],
     );
   }
 
-  Widget _taxonRow(GuideSearchTaxon taxon) {
+  Widget _taxonRow(GuideSearchTaxon taxon, GuideTaxonRank rank) {
     final raw = taxon.vernaculars.isEmpty ? '' : taxon.vernaculars.first.trim();
     final same =
         raw.isNotEmpty && foldSearch(raw) == foldSearch(taxon.latinName);
@@ -259,7 +266,7 @@ class _GuideSearchPageState extends State<GuideSearchPage> {
       count: taxon.count,
       onTap: () {
         _logOpenedSearch();
-        widget.onOpenTaxon(context, taxon.listPath);
+        widget.onOpenTaxon(context, taxon.listPath, rank);
       },
     );
   }
