@@ -723,3 +723,7 @@ String webPageUrl(String path, String languageCode) {
 String webPlantUrl(String latinName, String languageCode) {
   return webPageUrl('plant/${Uri.encodeComponent(latinName)}', languageCode);
 }
+
+String webGenusUrl(String genus, String languageCode) {
+  return webPageUrl('genus/${Uri.encodeComponent(genus)}', languageCode);
+}

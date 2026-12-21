@@ -19,6 +19,7 @@ import 'package:abherbs_flutter/seen/guide_seen.dart';
 import 'package:abherbs_flutter/seen/stats_page.dart';
 import 'package:abherbs_flutter/key/petal_page.dart';
 import 'package:abherbs_flutter/key/results_page.dart';
+import 'package:abherbs_flutter/search/guide_search.dart';
 import 'package:abherbs_flutter/search/search_page.dart';
 import 'package:abherbs_flutter/person/sign_in_page.dart';
 import 'package:abherbs_flutter/species/species_page.dart';
@@ -84,6 +85,13 @@ void openGuideTaxon(
     ),
     onTryPhoto: openGuideCamera,
   );
+}
+
+/// A shared genus URL. The list opens when the book has that genus.
+Future<void> openGuideSharedGenus(BuildContext context, String genus) async {
+  final path = await loadGuideGenusListPath(genus);
+  if (!context.mounted || path == null) return;
+  openGuideTaxon(context, path);
 }
 
 RouteSettings _customListSettings(String listId) {

@@ -1,6 +1,7 @@
 import 'package:abherbs_flutter/data/guide_results.dart';
 import 'package:abherbs_flutter/data/guide_sync.dart';
 import 'package:abherbs_flutter/data/utils.dart';
+import 'package:abherbs_flutter/shell/guide_links.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:diacritic/diacritic.dart';
 import 'package:flutter/foundation.dart';
@@ -523,6 +524,58 @@ void debugResetGuideApgLists() {
   _apgListNodes.clear();
   _apgListsReady = false;
   _apgListLoad = null;
+}
+
+/// APG list path for a shared genus page.
+///
+/// Online, `search_photo/{genus}` stores that path. The key is the genus in
+/// lower case, the same key the photo index writes. Offline, the book tree
+/// already on the phone is the source. A genus the book does not list has
+/// no path.
+Future<String?> loadGuideGenusListPath(String genus) async {
+  final name = genus.trim();
+  if (name.isEmpty) return null;
+  if (await _bookOnPhoneOnly()) return _genusPathFromStoredApg(name);
+  final key = _genusPhotoKey(name);
+  if (key == null) return _genusPathFromStoredApg(name);
+  try {
+    final snapshot = await rootReference
+        .child(firebaseSearchPhoto)
+        .child(key)
+        .get()
+        .timeout(_guideBookWait);
+    return genusListPathFromPhoto(snapshot.value, name);
+  } catch (error) {
+    debugPrint('guide genus link: $error');
+    return _genusPathFromStoredApg(name);
+  }
+}
+
+/// Firebase child names cannot contain `. $ # [ ] /`.
+String? _genusPhotoKey(String genus) {
+  final key = genus.toLowerCase();
+  if (key.isEmpty) return null;
+  if (key.contains('.') ||
+      key.contains('#') ||
+      key.contains(r'$') ||
+      key.contains('[') ||
+      key.contains(']') ||
+      key.contains('/')) {
+    return null;
+  }
+  return key;
+}
+
+Future<String?> _genusPathFromStoredApg(String genus) async {
+  if (!guidePathKeptSynced(apgIVReference.path)) return null;
+  try {
+    final snapshot =
+        await guideServerGet(apgIVReference).timeout(_guideBookWait);
+    return genusListPathFromApg(snapshot.value, genus);
+  } catch (error) {
+    debugPrint('guide genus link: $error');
+    return null;
+  }
 }
 
 List<String> _vernaculars(dynamic dictionary, String taxon) {

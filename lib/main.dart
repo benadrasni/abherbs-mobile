@@ -275,6 +275,23 @@ class _StartupState extends State<_Startup>
   }
 }
 
+class _SharedOpen {
+  final String? plant;
+  final String? genus;
+
+  const _SharedOpen.plant(this.plant) : genus = null;
+
+  const _SharedOpen.genus(this.genus) : plant = null;
+}
+
+_SharedOpen? _sharedOpen(Uri uri) {
+  final plant = plantNameFromSharedUrl(uri);
+  if (plant != null) return _SharedOpen.plant(plant);
+  final genus = genusNameFromSharedUrl(uri);
+  if (genus != null) return _SharedOpen.genus(genus);
+  return null;
+}
+
 class App extends StatefulWidget {
   final Locale locale;
 
@@ -299,7 +316,7 @@ class _AppState extends State<App> {
   StreamSubscription<RemoteMessage>? _fcmMessageSub;
   StreamSubscription<RemoteMessage>? _fcmOpenedSub;
   String? _savedLocaleKey;
-  String? _pendingSharedPlant;
+  _SharedOpen? _pendingShared;
   String? _openedSharedLink;
   DateTime? _openedSharedAt;
   int _sharedLinkFrames = 0;
@@ -700,9 +717,9 @@ class _AppState extends State<App> {
     _listenForSharedLinks();
   }
 
-  /// A shared encyclopedia URL opens that species. Cold start is the initial
-  /// link. A link opened while the guide is already running arrives on the
-  /// stream. The same URL twice in a moment is one open.
+  /// A shared encyclopedia URL opens that species or genus. Cold start is
+  /// the initial link. A link opened while the guide is already running
+  /// arrives on the stream. The same URL twice in a moment is one open.
   void _listenForSharedLinks() {
     final links = AppLinks();
     _sharedLinks = links.uriLinkStream.listen(
@@ -724,8 +741,8 @@ class _AppState extends State<App> {
   }
 
   void _onSharedLink(Uri uri) {
-    final name = plantNameFromSharedUrl(uri);
-    if (name == null) return;
+    final open = _sharedOpen(uri);
+    if (open == null) return;
     final key = uri.toString();
     final now = DateTime.now();
     if (_openedSharedLink == key &&
@@ -737,36 +754,42 @@ class _AppState extends State<App> {
     _openedSharedAt = now;
     final context = _navigatorKey.currentContext;
     if (!mounted || context == null) {
-      _pendingSharedPlant = name;
+      _pendingShared = open;
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!mounted) return;
-        _openPendingSharedPlant();
+        _openPendingShared();
       });
       return;
     }
-    _openSharedPlant(context, name);
+    _openShared(context, open);
   }
 
-  void _openPendingSharedPlant() {
-    final name = _pendingSharedPlant;
+  void _openPendingShared() {
+    final open = _pendingShared;
     final context = _navigatorKey.currentContext;
-    if (name == null) return;
+    if (open == null) return;
     if (context == null) {
       if (_sharedLinkFrames >= 8) return;
       _sharedLinkFrames++;
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!mounted) return;
-        _openPendingSharedPlant();
+        _openPendingShared();
       });
       return;
     }
-    _pendingSharedPlant = null;
+    _pendingShared = null;
     _sharedLinkFrames = 0;
-    _openSharedPlant(context, name);
+    _openShared(context, open);
   }
 
-  void _openSharedPlant(BuildContext context, String name) {
-    unawaited(openGuidePlant(context, name, source: GuidePlantSource.link));
+  void _openShared(BuildContext context, _SharedOpen open) {
+    final plant = open.plant;
+    if (plant != null) {
+      unawaited(openGuidePlant(context, plant, source: GuidePlantSource.link));
+      return;
+    }
+    final genus = open.genus;
+    if (genus != null) unawaited(openGuideSharedGenus(context, genus));
   }
 
   @override

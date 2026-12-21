@@ -12,7 +12,30 @@ void main() {
     for (final lang in languages) {
       final uri = Uri.parse(webPlantUrl(name, lang));
       expect(plantNameFromSharedUrl(uri), name, reason: lang);
+      expect(genusNameFromSharedUrl(uri), isNull, reason: lang);
     }
+  });
+
+  test('a shared genus url round-trips to the genus', () {
+    const genus = 'Bellis';
+    final languages = <String>['en', 'nb', ...webPathLanguages];
+    for (final lang in languages) {
+      final uri = Uri.parse(webGenusUrl(genus, lang));
+      expect(genusNameFromSharedUrl(uri), genus, reason: lang);
+      expect(plantNameFromSharedUrl(uri), isNull, reason: lang);
+    }
+    expect(
+      genusNameFromSharedUrl(Uri.parse(
+        'https://abherbs-backend.web.app/genus/Bellis/?lang=de',
+      )),
+      genus,
+    );
+    expect(
+      genusNameFromSharedUrl(Uri.parse(
+        'https://whatsthatflower.com/genus/%C3%97%20Elyhordeum/',
+      )),
+      '× Elyhordeum',
+    );
   });
 
   test('a hybrid name keeps its multiplication sign', () {
@@ -38,6 +61,45 @@ void main() {
     );
   });
 
+  test('a genus list path comes from the genus node', () {
+    const path = 'APG IV_v3/Eukaryota/Asterales/Asteraceae/Bellis/list';
+    final apg = {
+      'Eukaryota': {
+        'type': 'Regnum',
+        'Asterales': {
+          'type': 'Ordo',
+          'Asteraceae': {
+            'type': 'Familia',
+            'list': true,
+            'Bellis': {
+              'type': 'Genus',
+              'list': {'0': 1},
+              'Bellis': {
+                'type': 'Subgenus',
+                'list': {'0': 1},
+              },
+            },
+          },
+        },
+      },
+    };
+    expect(genusListPathFromApg(apg, 'Bellis'), path);
+    expect(genusListPathFromApg(apg, 'bellis'), path);
+    expect(genusListPathFromApg(apg, 'Asteraceae'), isNull);
+    expect(genusListPathFromPhoto({'count': 4, 'path': path}, 'Bellis'), path);
+    expect(
+      genusListPathFromPhoto({'count': 1, 'path': 'Bellis perennis'}, 'Bellis'),
+      isNull,
+    );
+    expect(
+      genusListPathFromPhoto({
+        'count': 1,
+        'path': 'APG IV_v3/Eukaryota/Asterales/Asteraceae/list',
+      }, 'Bellis'),
+      isNull,
+    );
+  });
+
   test('other pages and hosts stay in the browser', () {
     expect(
       plantNameFromSharedUrl(
@@ -51,6 +113,24 @@ void main() {
     );
     expect(
       plantNameFromSharedUrl(Uri.parse('https://whatsthatflower.com/plant/')),
+      isNull,
+    );
+    expect(
+      genusNameFromSharedUrl(Uri.parse('https://whatsthatflower.com/genus/')),
+      isNull,
+    );
+    expect(
+      genusNameFromSharedUrl(Uri.parse('https://whatsthatflower.com/de/genus/')),
+      isNull,
+    );
+    expect(
+      genusNameFromSharedUrl(Uri.parse('https://whatsthatflower.com/genera/')),
+      isNull,
+    );
+    expect(
+      genusNameFromSharedUrl(
+        Uri.parse('https://whatsthatflower.com/family/Rosaceae/'),
+      ),
       isNull,
     );
     expect(
@@ -73,11 +153,13 @@ void main() {
     );
   });
 
-  test('android claims every indexed species path', () {
+  test('android claims every indexed species and genus path', () {
     final manifest =
         File('android/app/src/main/AndroidManifest.xml').readAsStringSync();
     expect(manifest.contains('android:pathPrefix="/plant/"'), isTrue);
     expect(manifest.contains('android:pathPrefix="/en/plant/"'), isTrue);
+    expect(manifest.contains('android:pathPrefix="/genus/"'), isTrue);
+    expect(manifest.contains('android:pathPrefix="/en/genus/"'), isTrue);
     expect(
       RegExp(
         'android:name="flutter_deeplinking_enabled"'
@@ -94,6 +176,11 @@ void main() {
     for (final lang in webPathLanguages) {
       expect(
         manifest.contains('android:pathPrefix="/$lang/plant/"'),
+        isTrue,
+        reason: lang,
+      );
+      expect(
+        manifest.contains('android:pathPrefix="/$lang/genus/"'),
         isTrue,
         reason: lang,
       );

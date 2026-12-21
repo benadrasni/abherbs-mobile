@@ -72,7 +72,7 @@
                 <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
 
-            <!-- Species pages only. Each host pairs with each prefix. -->
+            <!-- Species and genus pages. Each host pairs with each prefix. -->
             <intent-filter android:autoVerify="true">
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
@@ -116,6 +116,42 @@
                 <data android:pathPrefix="/id/plant/" />
                 <data android:pathPrefix="/tr/plant/" />
                 <data android:pathPrefix="/en/plant/" />
+                <data android:pathPrefix="/genus/" />
+                <data android:pathPrefix="/sk/genus/" />
+                <data android:pathPrefix="/de/genus/" />
+                <data android:pathPrefix="/fr/genus/" />
+                <data android:pathPrefix="/cs/genus/" />
+                <data android:pathPrefix="/pl/genus/" />
+                <data android:pathPrefix="/ru/genus/" />
+                <data android:pathPrefix="/es/genus/" />
+                <data android:pathPrefix="/pt/genus/" />
+                <data android:pathPrefix="/ja/genus/" />
+                <data android:pathPrefix="/it/genus/" />
+                <data android:pathPrefix="/nl/genus/" />
+                <data android:pathPrefix="/uk/genus/" />
+                <data android:pathPrefix="/hu/genus/" />
+                <data android:pathPrefix="/da/genus/" />
+                <data android:pathPrefix="/sv/genus/" />
+                <data android:pathPrefix="/no/genus/" />
+                <data android:pathPrefix="/fi/genus/" />
+                <data android:pathPrefix="/et/genus/" />
+                <data android:pathPrefix="/lv/genus/" />
+                <data android:pathPrefix="/lt/genus/" />
+                <data android:pathPrefix="/hr/genus/" />
+                <data android:pathPrefix="/sl/genus/" />
+                <data android:pathPrefix="/sr/genus/" />
+                <data android:pathPrefix="/bg/genus/" />
+                <data android:pathPrefix="/ro/genus/" />
+                <data android:pathPrefix="/hi/genus/" />
+                <data android:pathPrefix="/ko/genus/" />
+                <data android:pathPrefix="/zh/genus/" />
+                <data android:pathPrefix="/zh-hans/genus/" />
+                <data android:pathPrefix="/fa/genus/" />
+                <data android:pathPrefix="/he/genus/" />
+                <data android:pathPrefix="/ar/genus/" />
+                <data android:pathPrefix="/id/genus/" />
+                <data android:pathPrefix="/tr/genus/" />
+                <data android:pathPrefix="/en/genus/" />
             </intent-filter>
         </activity>
     </application>

@@ -64,7 +64,8 @@ void guideSyncFinish(
   }
 }
 
-@visibleForTesting
+/// True after [guideKeepSynced] has applied `true` for [path] in this process.
+/// A genus link uses this so an offline read does not download the APG tree.
 bool guidePathKeptSynced(String path) =>
     _paths[_guideDatabasePath(path)]?.isSynced ?? false;
 
