@@ -91,17 +91,61 @@ void openGuideTaxon(
 }
 
 /// A shared genus URL. The list opens when the book has that genus.
-Future<void> openGuideSharedGenus(BuildContext context, String genus) async {
-  final path = await loadGuideGenusListPath(genus);
-  if (!context.mounted || path == null) return;
-  openGuideTaxon(context, path, rank: GuideTaxonRank.genus);
+Future<void> openGuideSharedGenus(
+  BuildContext context,
+  String genus, {
+  Future<String?> Function(String genus) loadPath = loadGuideGenusListPath,
+  void Function(BuildContext context, String listPath, GuideTaxonRank rank)?
+      openTaxon,
+}) {
+  return _openGuideSharedTaxon(
+    context,
+    genus,
+    rank: GuideTaxonRank.genus,
+    loadPath: loadPath,
+    openTaxon: openTaxon,
+  );
 }
 
 /// A shared family URL. The list opens when the book has that family.
-Future<void> openGuideSharedFamily(BuildContext context, String family) async {
-  final path = await loadGuideFamilyListPath(family);
-  if (!context.mounted || path == null) return;
-  openGuideTaxon(context, path, rank: GuideTaxonRank.family);
+Future<void> openGuideSharedFamily(
+  BuildContext context,
+  String family, {
+  Future<String?> Function(String family) loadPath = loadGuideFamilyListPath,
+  void Function(BuildContext context, String listPath, GuideTaxonRank rank)?
+      openTaxon,
+}) {
+  return _openGuideSharedTaxon(
+    context,
+    family,
+    rank: GuideTaxonRank.family,
+    loadPath: loadPath,
+    openTaxon: openTaxon,
+  );
+}
+
+Future<void> _openGuideSharedTaxon(
+  BuildContext context,
+  String taxon, {
+  required GuideTaxonRank rank,
+  required Future<String?> Function(String taxon) loadPath,
+  void Function(BuildContext context, String listPath, GuideTaxonRank rank)?
+      openTaxon,
+}) async {
+  final path = await loadPath(taxon);
+  if (!context.mounted) return;
+  if (path == null) {
+    ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+      SnackBar(content: Text(S.of(context).guide_stats_outside)),
+    );
+    return;
+  }
+  final open = openTaxon;
+  if (open != null) {
+    open(context, path, rank);
+    return;
+  }
+  openGuideTaxon(context, path, rank: rank);
 }
 
 RouteSettings _customListSettings(String listId) {

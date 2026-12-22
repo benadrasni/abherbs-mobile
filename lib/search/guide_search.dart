@@ -530,22 +530,38 @@ void debugResetGuideApgLists() {
 ///
 /// Online, `search_photo/{genus}` stores that path when the photo index has
 /// the genus. The key is the genus in lower case. A miss, including Fagus,
-/// reads the book tree: that tree is the list. Offline, only a tree already
-/// on the phone is read. A genus the book does not list has no path.
-Future<String?> loadGuideGenusListPath(String genus) {
+/// reads the book tree: that tree is the list. Offline, any APG tree already
+/// cached on disk is read directly. A genus the book does not list has no path.
+Future<String?> loadGuideGenusListPath(
+  String genus, {
+  Future<bool> Function()? phoneOnly,
+  Future<dynamic> Function(String key)? readPhoto,
+  Future<dynamic> Function()? readApg,
+}) {
   return _loadSharedTaxonPath(
     genus,
     fromPhoto: genusListPathFromPhoto,
     fromApg: genusListPathFromApg,
+    phoneOnly: phoneOnly,
+    readPhoto: readPhoto,
+    readApg: readApg,
   );
 }
 
 /// APG list path for a shared family page. Same sources as a genus link.
-Future<String?> loadGuideFamilyListPath(String family) {
+Future<String?> loadGuideFamilyListPath(
+  String family, {
+  Future<bool> Function()? phoneOnly,
+  Future<dynamic> Function(String key)? readPhoto,
+  Future<dynamic> Function()? readApg,
+}) {
   return _loadSharedTaxonPath(
     family,
     fromPhoto: familyListPathFromPhoto,
     fromApg: familyListPathFromApg,
+    phoneOnly: phoneOnly,
+    readPhoto: readPhoto,
+    readApg: readApg,
   );
 }
 
@@ -553,28 +569,38 @@ Future<String?> _loadSharedTaxonPath(
   String taxon, {
   required String? Function(dynamic value, String name) fromPhoto,
   required String? Function(dynamic apg, String name) fromApg,
+  Future<bool> Function()? phoneOnly,
+  Future<dynamic> Function(String key)? readPhoto,
+  Future<dynamic> Function()? readApg,
 }) async {
   final name = taxon.trim();
   if (name.isEmpty) return null;
-  if (await _bookOnPhoneOnly()) return _taxonPathFromStoredApg(name, fromApg);
-  final fromIndex = await _taxonPathFromPhoto(name, fromPhoto);
+  if (await (phoneOnly ?? _bookOnPhoneOnly)()) {
+    return _taxonPathFromApg(name, fromApg, readApg: readApg);
+  }
+  final fromIndex =
+      await _taxonPathFromPhoto(name, fromPhoto, readPhoto: readPhoto);
   if (fromIndex != null) return fromIndex;
-  return _taxonPathFromApg(name, fromApg);
+  return _taxonPathFromApg(name, fromApg, readApg: readApg);
 }
 
 Future<String?> _taxonPathFromPhoto(
   String name,
-  String? Function(dynamic value, String name) fromPhoto,
-) async {
+  String? Function(dynamic value, String name) fromPhoto, {
+  Future<dynamic> Function(String key)? readPhoto,
+}) async {
   final key = _taxonPhotoKey(name);
   if (key == null) return null;
   try {
-    final snapshot = await rootReference
-        .child(firebaseSearchPhoto)
-        .child(key)
-        .get()
-        .timeout(_guideBookWait);
-    return fromPhoto(snapshot.value, name);
+    final value = readPhoto != null
+        ? await readPhoto(key)
+        : (await rootReference
+                .child(firebaseSearchPhoto)
+                .child(key)
+                .get()
+                .timeout(_guideBookWait))
+            .value;
+    return fromPhoto(value, name);
   } catch (error) {
     debugPrint('guide taxon link: $error');
     return null;
@@ -583,17 +609,18 @@ Future<String?> _taxonPathFromPhoto(
 
 Future<String?> _taxonPathFromApg(
   String name,
-  String? Function(dynamic apg, String name) fromApg,
-) async {
-  if (guidePathKeptSynced(apgIVReference.path)) {
-    return _taxonPathFromStoredApg(name, fromApg);
-  }
+  String? Function(dynamic apg, String name) fromApg, {
+  Future<dynamic> Function()? readApg,
+}) async {
   try {
-    final snapshot = await apgIVReference.get().timeout(_guideBookWait);
-    return fromApg(snapshot.value, name);
+    final value = readApg != null
+        ? await readApg()
+        : (await guideServerGet(apgIVReference).timeout(_guideBookWait)).value;
+    if (value is Map && !_apgListsReady) _rememberApgLists(value);
+    return fromApg(value, name);
   } catch (error) {
     debugPrint('guide taxon link: $error');
-    return _taxonPathFromStoredApg(name, fromApg);
+    return null;
   }
 }
 
@@ -610,21 +637,6 @@ String? _taxonPhotoKey(String name) {
     return null;
   }
   return key;
-}
-
-Future<String?> _taxonPathFromStoredApg(
-  String name,
-  String? Function(dynamic apg, String name) fromApg,
-) async {
-  if (!guidePathKeptSynced(apgIVReference.path)) return null;
-  try {
-    final snapshot =
-        await guideServerGet(apgIVReference).timeout(_guideBookWait);
-    return fromApg(snapshot.value, name);
-  } catch (error) {
-    debugPrint('guide taxon link: $error');
-    return null;
-  }
 }
 
 List<String> _vernaculars(dynamic dictionary, String taxon) {

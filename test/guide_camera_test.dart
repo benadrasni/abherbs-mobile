@@ -298,6 +298,57 @@ void main() {
     expect(family.rank, GuideTaxonRank.family);
     expect(
       guideCameraOutcome(const [
+        GuideCameraHit(
+          latin: 'Asteraceae',
+          path: 'Asterales/Asteraceae/list',
+          familyLatin: 'Compositae',
+        ),
+      ]).rank,
+      GuideTaxonRank.family,
+    );
+    expect(
+      guideCameraOutcome(const [
+        GuideCameraHit(
+          latin: 'Asterales',
+          path: 'Eukaryota/Asterales/list',
+          familyLatin: 'Asteraceae',
+        ),
+      ]).rank,
+      isNull,
+    );
+    expect(
+      guideCameraOutcome(const [
+        GuideCameraHit(
+          latin: 'Asteroideae',
+          path: 'Asterales/Asteraceae/Asteroideae/list',
+          familyLatin: 'Asteraceae',
+        ),
+      ]).rank,
+      isNull,
+    );
+    expect(
+      guideCameraOutcome(const [
+        GuideCameraHit(
+          latin: 'Bellis',
+          path: 'Asteraceae/Bellis/',
+          apgType: 'Genus',
+        ),
+      ]).rank,
+      GuideTaxonRank.genus,
+    );
+    expect(
+      guideCameraOutcome(const [
+        GuideCameraHit(
+          latin: 'Bellis',
+          path: 'Asteraceae/Bellis/Bellis/list',
+          familyLatin: 'Asteraceae',
+          apgType: 'Subgenus',
+        ),
+      ]).rank,
+      isNull,
+    );
+    expect(
+      guideCameraOutcome(const [
         GuideCameraHit(latin: 'Bellis', path: 'Asteraceae/Bellis/'),
       ]).rank,
       isNull,
@@ -802,6 +853,7 @@ void main() {
 
   testWidgets('the photo roll opens a family list', (tester) async {
     String? opened;
+    GuideTaxonRank? openedRank;
     await _show(
       tester,
       _page(
@@ -811,9 +863,14 @@ void main() {
           return '/tmp/roll.jpg';
         },
         photoTakenAt: (_) async => null,
-        identify: (_) async =>
-            const GuideCameraOutcome.list('Asteraceae/Bellis/'),
-        onOpenList: (path) => opened = path,
+        identify: (_) async => const GuideCameraOutcome.list(
+          'Asteraceae/Bellis/',
+          rank: GuideTaxonRank.genus,
+        ),
+        onOpenList: (path, rank) {
+          opened = path;
+          openedRank = rank;
+        },
       ),
     );
 
@@ -821,6 +878,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(opened, 'Asteraceae/Bellis/');
+    expect(openedRank, GuideTaxonRank.genus);
   });
 
   testWidgets('a genus or family result opens the guide list', (tester) async {
@@ -1534,7 +1592,7 @@ GuideCameraPage _page({
   Future<void> Function()? onSignIn,
   Future<void> Function()? onFieldGuide,
   void Function(String name)? onOpenSpecies,
-  void Function(String path)? onOpenList,
+  void Function(String path, GuideTaxonRank? rank)? onOpenList,
   VoidCallback? onKey,
   VoidCallback? onClose,
   WidgetBuilder livePreview = _standInPreview,

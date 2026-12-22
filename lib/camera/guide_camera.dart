@@ -207,6 +207,7 @@ class GuideCameraHit {
   final String? familyLatin;
   final String? familyLabel;
   final String? photoPath;
+  final String? apgType;
 
   const GuideCameraHit({
     required this.latin,
@@ -216,6 +217,7 @@ class GuideCameraHit {
     this.familyLatin,
     this.familyLabel,
     this.photoPath,
+    this.apgType,
   });
 }
 
@@ -429,17 +431,56 @@ class GuideCameraOutcome {
         rank = null;
 }
 
-/// A photo list is the family when Plant.id's family is that name, and a
-/// genus otherwise. Without a family, the rank stays unknown.
+/// Rank for an APG node `type` value (`Familia` or `Genus`).
+GuideTaxonRank? guideTaxonRankFromApgType(Object? value) {
+  if (value is! String) return null;
+  switch (value.trim().toLowerCase()) {
+    case 'familia':
+      return GuideTaxonRank.family;
+    case 'genus':
+      return GuideTaxonRank.genus;
+    default:
+      return null;
+  }
+}
+
+/// Rank of a photo list path, for sharing.
+///
+/// Uses the APG node's `type` when known (`Familia` / `Genus`; other ranks
+/// stay unknown). Otherwise falls back to botanical family naming (`-aceae`)
+/// or Plant.id's family name, only classifying as genus when the path sits
+/// under a family segment and does not carry a suprageneric suffix.
 GuideTaxonRank? guideCameraListRank(GuideCameraHit hit) {
   final path = hit.path;
   if (path == null || !path.contains('/')) return null;
+  final rawType = hit.apgType?.trim();
+  if (rawType != null && rawType.isNotEmpty) {
+    return guideTaxonRankFromApgType(rawType);
+  }
   final latin = guideListLatin(path);
   if (latin.isEmpty) return null;
+  final lower = latin.toLowerCase();
+  if (lower.endsWith('aceae')) return GuideTaxonRank.family;
   final family = hit.familyLatin?.trim();
   if (family == null || family.isEmpty) return null;
-  if (family.toLowerCase() == latin.toLowerCase()) {
+  if (family.toLowerCase() == lower) {
     return GuideTaxonRank.family;
+  }
+  final segments = [
+    for (final part in path.split('/'))
+      if (part.trim().isNotEmpty &&
+          part.trim().toLowerCase() != firebaseAttributeList)
+        part.trim().toLowerCase(),
+  ];
+  final underFamily = segments.length >= 2 &&
+      segments.sublist(0, segments.length - 1).any(
+            (part) => part == family.toLowerCase() || part.endsWith('aceae'),
+          );
+  if (!underFamily) return null;
+  if (lower.endsWith('oideae') ||
+      lower.endsWith('eae') ||
+      lower.endsWith('inae')) {
+    return null;
   }
   return GuideTaxonRank.genus;
 }

@@ -1,7 +1,14 @@
 import 'dart:io';
 
+import 'package:abherbs_flutter/data/guide_results.dart';
+import 'package:abherbs_flutter/data/guide_sync.dart';
 import 'package:abherbs_flutter/data/utils.dart';
+import 'package:abherbs_flutter/generated/l10n.dart';
+import 'package:abherbs_flutter/search/guide_search.dart';
+import 'package:abherbs_flutter/shell/guide_actions.dart';
 import 'package:abherbs_flutter/shell/guide_links.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -246,5 +253,118 @@ void main() {
         reason: lang,
       );
     }
+  });
+
+  test('offline shared genus and family lookup reads stored APG on cold start',
+      () async {
+    resetGuideSyncForTest();
+    debugResetGuideApgLists();
+    addTearDown(debugResetGuideApgLists);
+    final apg = {
+      'Eukaryota': {
+        'type': 'Regnum',
+        'Asterales': {
+          'type': 'Ordo',
+          'Asteraceae': {
+            'type': 'Familia',
+            'list': {'0': 1},
+            'Bellis': {
+              'type': 'Genus',
+              'list': {'0': 1},
+            },
+          },
+        },
+      },
+    };
+    var photoReads = 0;
+    var apgReads = 0;
+    final genusPath = await loadGuideGenusListPath(
+      'Bellis',
+      phoneOnly: () async => true,
+      readPhoto: (_) async {
+        photoReads++;
+        return null;
+      },
+      readApg: () async {
+        apgReads++;
+        return apg;
+      },
+    );
+    final familyPath = await loadGuideFamilyListPath(
+      'Asteraceae',
+      phoneOnly: () async => true,
+      readPhoto: (_) async {
+        photoReads++;
+        return null;
+      },
+      readApg: () async {
+        apgReads++;
+        return apg;
+      },
+    );
+    expect(photoReads, 0);
+    expect(apgReads, 2);
+    expect(genusPath, 'APG IV_v3/Eukaryota/Asterales/Asteraceae/Bellis/list');
+    expect(familyPath, 'APG IV_v3/Eukaryota/Asterales/Asteraceae/list');
+  });
+
+  testWidgets('unresolved shared genus and family links show feedback',
+      (tester) async {
+    final opened = <(String, GuideTaxonRank)>[];
+    late BuildContext hostContext;
+    await tester.pumpWidget(
+      MaterialApp(
+        localizationsDelegates: const [
+          S.delegate,
+          GlobalMaterialLocalizations.delegate,
+          GlobalWidgetsLocalizations.delegate,
+          GlobalCupertinoLocalizations.delegate,
+        ],
+        supportedLocales: S.delegate.supportedLocales,
+        home: Scaffold(
+          body: Builder(
+            builder: (context) {
+              hostContext = context;
+              return const SizedBox.shrink();
+            },
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+
+    await openGuideSharedGenus(
+      hostContext,
+      'UnknownGenus',
+      loadPath: (_) async => null,
+      openTaxon: (_, path, rank) => opened.add((path, rank)),
+    );
+    await tester.pump();
+    expect(opened, isEmpty);
+    expect(find.text('Not in the book.'), findsOneWidget);
+
+    ScaffoldMessenger.of(hostContext).clearSnackBars();
+    await tester.pump();
+
+    await openGuideSharedFamily(
+      hostContext,
+      'UnknownFamily',
+      loadPath: (_) async => null,
+      openTaxon: (_, path, rank) => opened.add((path, rank)),
+    );
+    await tester.pump();
+    expect(opened, isEmpty);
+    expect(find.text('Not in the book.'), findsOneWidget);
+
+    await openGuideSharedFamily(
+      hostContext,
+      'Asteraceae',
+      loadPath: (_) async => 'APG IV_v3/Eukaryota/Asterales/Asteraceae/list',
+      openTaxon: (_, path, rank) => opened.add((path, rank)),
+    );
+    expect(
+      opened,
+      [('APG IV_v3/Eukaryota/Asterales/Asteraceae/list', GuideTaxonRank.family)],
+    );
   });
 }

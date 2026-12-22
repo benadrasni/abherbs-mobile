@@ -67,7 +67,7 @@ class GuideCameraPage extends StatefulWidget {
   final Future<void> Function()? onSignIn;
   final Future<void> Function()? onFieldGuide;
   final void Function(String name)? onOpenSpecies;
-  final void Function(String path)? onOpenList;
+  final void Function(String path, GuideTaxonRank? rank)? onOpenList;
   final VoidCallback? onKey;
   final VoidCallback? onClose;
 
@@ -598,17 +598,23 @@ class _GuideCameraPageState extends State<GuideCameraPage>
   Future<GuideCameraHit> _cameraHit(SearchResult result) async {
     final latin = result.labelLatin ?? '';
     final family = guideCameraFamilyLatin(result.plantDetails);
-    final species = guideCameraSpeciesName(GuideCameraHit(
+    final probe = GuideCameraHit(
       latin: latin,
       path: result.path,
-    ));
+    );
+    final species = guideCameraSpeciesName(probe);
+    final listPath = guideCameraListPath(probe);
     String? familyLabel;
     String? photo;
+    String? apgType;
     if (mounted && family != null) {
       familyLabel = await _familyVernacular(family);
     }
     if (mounted && species != null) {
       photo = await _catalogPhoto(species);
+    }
+    if (mounted && listPath != null) {
+      apgType = await _apgTaxonType(listPath);
     }
     return GuideCameraHit(
       latin: latin,
@@ -618,7 +624,28 @@ class _GuideCameraPageState extends State<GuideCameraPage>
       familyLatin: family,
       familyLabel: familyLabel,
       photoPath: photo,
+      apgType: apgType,
     );
+  }
+
+  Future<String?> _apgTaxonType(String listPath) async {
+    final parts = [
+      for (final part in listPath.split('/'))
+        if (part.isNotEmpty) part,
+    ];
+    if (parts.isEmpty) return null;
+    if (parts.last == firebaseAttributeList) parts.removeLast();
+    if (parts.isEmpty) return null;
+    try {
+      final event = await rootReference
+          .child('${parts.join('/')}/$firebaseAPGType')
+          .once();
+      final value = event.snapshot.value;
+      return value is String && value.isNotEmpty ? value : null;
+    } catch (error) {
+      debugPrint('guide camera taxon type $listPath: $error');
+      return null;
+    }
   }
 
   Future<String?> _familyVernacular(String family) async {
@@ -855,7 +882,7 @@ class _GuideCameraPageState extends State<GuideCameraPage>
   Future<void> _openList(String path, {GuideTaxonRank? rank}) {
     final action = widget.onOpenList;
     if (action != null) {
-      action(path);
+      action(path, rank);
       _endNaming();
       return Future<void>.value();
     }
