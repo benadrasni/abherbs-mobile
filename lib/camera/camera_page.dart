@@ -37,6 +37,7 @@ import 'package:permission_handler/permission_handler.dart';
 
 const _well = Color(0xFF0D0C0A);
 const _scrim = Color(0x66000000);
+const _cameraLookupWait = Duration(seconds: 4);
 
 enum _Sheet { limit, notPlant }
 
@@ -639,7 +640,8 @@ class _GuideCameraPageState extends State<GuideCameraPage>
     try {
       final event = await rootReference
           .child('${parts.join('/')}/$firebaseAPGType')
-          .once();
+          .once()
+          .timeout(_cameraLookupWait);
       final value = event.snapshot.value;
       return value is String && value.isNotEmpty ? value : null;
     } catch (error) {
@@ -651,8 +653,11 @@ class _GuideCameraPageState extends State<GuideCameraPage>
   Future<String?> _familyVernacular(String family) async {
     try {
       final lang = contentLanguage(Localizations.localeOf(context));
-      final event =
-          await translationsTaxonomyReference.child(lang).child(family).once();
+      final event = await translationsTaxonomyReference
+          .child(lang)
+          .child(family)
+          .once()
+          .timeout(_cameraLookupWait);
       return guideTaxonVernacular(event.snapshot.value, family);
     } catch (error) {
       debugPrint('guide camera family $family: $error');
@@ -662,7 +667,11 @@ class _GuideCameraPageState extends State<GuideCameraPage>
 
   Future<String?> _catalogPhoto(String name) async {
     try {
-      final event = await plantsReference.child(name).child('photoUrls').once();
+      final event = await plantsReference
+          .child(name)
+          .child('photoUrls')
+          .once()
+          .timeout(_cameraLookupWait);
       return guideStoragePhoto(_firstText(event.snapshot.value));
     } catch (error) {
       debugPrint('guide camera photo $name: $error');

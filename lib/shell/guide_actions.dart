@@ -132,7 +132,17 @@ Future<void> _openGuideSharedTaxon(
   void Function(BuildContext context, String listPath, GuideTaxonRank rank)?
       openTaxon,
 }) async {
-  final path = await loadPath(taxon);
+  String? path;
+  try {
+    path = await loadPath(taxon);
+  } catch (error) {
+    debugPrint('guide shared taxon $taxon: $error');
+    if (!context.mounted) return;
+    ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+      SnackBar(content: Text(S.of(context).guide_results_failed)),
+    );
+    return;
+  }
   if (!context.mounted) return;
   if (path == null) {
     ScaffoldMessenger.maybeOf(context)?.showSnackBar(

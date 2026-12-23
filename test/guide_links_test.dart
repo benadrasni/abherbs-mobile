@@ -236,6 +236,14 @@ void main() {
       plist.contains('<key>FlutterDeepLinkingEnabled</key>\n\t<false/>'),
       isTrue,
     );
+    expect(
+      plist.contains('<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>'),
+      isFalse,
+    );
+    expect(
+      plist.contains('<key>NSLocationAlwaysUsageDescription</key>'),
+      isFalse,
+    );
     for (final lang in webPathLanguages) {
       expect(
         manifest.contains('android:pathPrefix="/$lang/plant/"'),
@@ -308,6 +316,30 @@ void main() {
     expect(familyPath, 'APG IV_v3/Eukaryota/Asterales/Asteraceae/list');
   });
 
+  test('shared taxon lookup rethrows network failures and empty APG reads',
+      () async {
+    resetGuideSyncForTest();
+    debugResetGuideApgLists();
+    addTearDown(debugResetGuideApgLists);
+    await expectLater(
+      loadGuideGenusListPath(
+        'Bellis',
+        phoneOnly: () async => false,
+        readPhoto: (_) async => throw Exception('offline'),
+        readApg: () async => throw Exception('timeout'),
+      ),
+      throwsException,
+    );
+    await expectLater(
+      loadGuideFamilyListPath(
+        'Asteraceae',
+        phoneOnly: () async => true,
+        readApg: () async => null,
+      ),
+      throwsStateError,
+    );
+  });
+
   testWidgets('unresolved shared genus and family links show feedback',
       (tester) async {
     final opened = <(String, GuideTaxonRank)>[];
@@ -355,6 +387,20 @@ void main() {
     await tester.pump();
     expect(opened, isEmpty);
     expect(find.text('Not in the book.'), findsOneWidget);
+
+    ScaffoldMessenger.of(hostContext).clearSnackBars();
+    await tester.pump();
+
+    await openGuideSharedGenus(
+      hostContext,
+      'Bellis',
+      loadPath: (_) async => throw Exception('timeout'),
+      openTaxon: (_, path, rank) => opened.add((path, rank)),
+    );
+    await tester.pump();
+    expect(opened, isEmpty);
+    expect(find.text('Couldn’t load these plants'), findsOneWidget);
+    expect(find.text('Not in the book.'), findsNothing);
 
     await openGuideSharedFamily(
       hostContext,

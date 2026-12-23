@@ -444,12 +444,18 @@ GuideTaxonRank? guideTaxonRankFromApgType(Object? value) {
   }
 }
 
+bool _isSupragenericSuffix(String lower) =>
+    lower.endsWith('oideae') ||
+    lower.endsWith('eae') ||
+    lower.endsWith('inae');
+
 /// Rank of a photo list path, for sharing.
 ///
 /// Uses the APG node's `type` when known (`Familia` / `Genus`; other ranks
 /// stay unknown). Otherwise falls back to botanical family naming (`-aceae`)
 /// or Plant.id's family name, only classifying as genus when the path sits
-/// under a family segment and does not carry a suprageneric suffix.
+/// directly under a family (or suprageneric subfamily/tribe/subtribe) segment
+/// and does not carry a suprageneric suffix.
 GuideTaxonRank? guideCameraListRank(GuideCameraHit hit) {
   final path = hit.path;
   if (path == null || !path.contains('/')) return null;
@@ -472,15 +478,16 @@ GuideTaxonRank? guideCameraListRank(GuideCameraHit hit) {
           part.trim().toLowerCase() != firebaseAttributeList)
         part.trim().toLowerCase(),
   ];
-  final underFamily = segments.length >= 2 &&
-      segments.sublist(0, segments.length - 1).any(
-            (part) => part == family.toLowerCase() || part.endsWith('aceae'),
-          );
-  if (!underFamily) return null;
-  if (lower.endsWith('oideae') ||
-      lower.endsWith('eae') ||
-      lower.endsWith('inae')) {
-    return null;
+  if (segments.length < 2) return null;
+  final familyLower = family.toLowerCase();
+  final familyIndex = segments.lastIndexWhere(
+    (part) => part == familyLower || part.endsWith('aceae'),
+    segments.length - 2,
+  );
+  if (familyIndex < 0) return null;
+  if (_isSupragenericSuffix(lower)) return null;
+  for (var i = familyIndex + 1; i < segments.length - 1; i++) {
+    if (!_isSupragenericSuffix(segments[i])) return null;
   }
   return GuideTaxonRank.genus;
 }

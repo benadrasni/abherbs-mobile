@@ -612,16 +612,14 @@ Future<String?> _taxonPathFromApg(
   String? Function(dynamic apg, String name) fromApg, {
   Future<dynamic> Function()? readApg,
 }) async {
-  try {
-    final value = readApg != null
-        ? await readApg()
-        : (await guideServerGet(apgIVReference).timeout(_guideBookWait)).value;
-    if (value is Map && !_apgListsReady) _rememberApgLists(value);
-    return fromApg(value, name);
-  } catch (error) {
-    debugPrint('guide taxon link: $error');
-    return null;
+  final value = readApg != null
+      ? await readApg()
+      : (await guideServerGet(apgIVReference).timeout(_guideBookWait)).value;
+  if (value is! Map) {
+    throw StateError('book is empty');
   }
+  if (!_apgListsReady) _rememberApgLists(value);
+  return fromApg(value, name);
 }
 
 /// Firebase child names cannot contain `. $ # [ ] /`.

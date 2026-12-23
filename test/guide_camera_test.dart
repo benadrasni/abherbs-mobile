@@ -349,6 +349,36 @@ void main() {
     );
     expect(
       guideCameraOutcome(const [
+        GuideCameraHit(
+          latin: 'Bellis',
+          path: 'Asteraceae/Bellis/Bellis/list',
+          familyLatin: 'Asteraceae',
+        ),
+      ]).rank,
+      isNull,
+    );
+    expect(
+      guideCameraOutcome(const [
+        GuideCameraHit(
+          latin: 'Cerasus',
+          path: 'Rosaceae/Amygdaloideae/Prunus/Cerasus/list',
+          familyLatin: 'Rosaceae',
+        ),
+      ]).rank,
+      isNull,
+    );
+    expect(
+      guideCameraOutcome(const [
+        GuideCameraHit(
+          latin: 'Bellis',
+          path: 'Asteraceae/Asteroideae/Bellis/list',
+          familyLatin: 'Asteraceae',
+        ),
+      ]).rank,
+      GuideTaxonRank.genus,
+    );
+    expect(
+      guideCameraOutcome(const [
         GuideCameraHit(latin: 'Bellis', path: 'Asteraceae/Bellis/'),
       ]).rank,
       isNull,
