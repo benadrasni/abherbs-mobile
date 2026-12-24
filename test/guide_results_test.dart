@@ -599,6 +599,16 @@ void main() {
       guideListLatin('APG IV_v3/Eukaryota/Plantae/Asteraceae/list'),
       'Asteraceae',
     );
+    expect(
+      guideListLatin('APG IV_v3/Eukaryota/Plantae/Asphodelaceae /list'),
+      'Asphodelaceae',
+    );
+    expect(
+      normalizeGuideListPath(
+        'APG IV_v3/Eukaryota/Asphodelaceae /Asphodeloideae/Aloe/list',
+      ),
+      'APG IV_v3/Eukaryota/Asphodelaceae/Asphodeloideae/Aloe/list',
+    );
     expect(guideListLatin('/Bellis/list'), 'Bellis');
     expect(guideListLatin(''), '');
     expect(

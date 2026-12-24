@@ -589,70 +589,95 @@ class _GuideCameraPageState extends State<GuideCameraPage>
     if (identification.results.isEmpty && identification.charged) {
       return const GuideCameraOutcome.notPlant(counted: true);
     }
-    final hits = <GuideCameraHit>[];
-    for (final result in identification.results) {
-      hits.add(await _cameraHit(result));
-    }
+    final lang = mounted
+        ? contentLanguage(Localizations.localeOf(context))
+        : languageEnglish;
+    final hits = await Future.wait(
+      identification.results.map((result) => _cameraHit(result, lang)),
+    );
     return guideCameraOutcome(hits);
   }
 
-  Future<GuideCameraHit> _cameraHit(SearchResult result) async {
+  Future<GuideCameraHit> _cameraHit(SearchResult result, String lang) async {
     final latin = result.labelLatin ?? '';
     final family = guideCameraFamilyLatin(result.plantDetails);
+    final rawPath = result.path;
     final probe = GuideCameraHit(
       latin: latin,
-      path: result.path,
+      path: rawPath,
     );
     final species = guideCameraSpeciesName(probe);
-    final listPath = guideCameraListPath(probe);
-    String? familyLabel;
-    String? photo;
-    String? apgType;
-    if (mounted && family != null) {
-      familyLabel = await _familyVernacular(family);
-    }
-    if (mounted && species != null) {
-      photo = await _catalogPhoto(species);
-    }
-    if (mounted && listPath != null) {
-      apgType = await _apgTaxonType(listPath);
-    }
+    final rawListPath = guideCameraListPath(probe);
+    final listPath =
+        rawListPath == null ? null : normalizeGuideListPath(rawListPath);
+    final familyFuture = mounted && family != null
+        ? _familyVernacular(family, lang)
+        : Future<String?>.value();
+    final photoFuture = mounted && species != null
+        ? _catalogPhoto(species)
+        : Future<String?>.value();
+    final taxonFuture = mounted && listPath != null
+        ? _apgTaxonLookup(listPath)
+        : Future<({String? type, bool missing})?>.value();
+    final familyLabel = await familyFuture;
+    final photo = await photoFuture;
+    final taxon = await taxonFuture;
+    final resolvedPath = listPath != null
+        ? (taxon?.missing == true ? null : listPath)
+        : rawPath;
     return GuideCameraHit(
       latin: latin,
       vernacular: _vernacular(result),
       probability: result.confidence,
-      path: result.path,
+      path: resolvedPath,
       familyLatin: family,
       familyLabel: familyLabel,
       photoPath: photo,
-      apgType: apgType,
+      apgType: taxon?.type,
     );
   }
 
-  Future<String?> _apgTaxonType(String listPath) async {
+  Future<({String? type, bool missing})> _apgTaxonLookup(
+    String listPath,
+  ) async {
     final parts = [
       for (final part in listPath.split('/'))
-        if (part.isNotEmpty) part,
+        if (part.trim().isNotEmpty) part.trim(),
     ];
-    if (parts.isEmpty) return null;
-    if (parts.last == firebaseAttributeList) parts.removeLast();
-    if (parts.isEmpty) return null;
-    try {
-      final event = await rootReference
-          .child('${parts.join('/')}/$firebaseAPGType')
-          .once()
-          .timeout(_cameraLookupWait);
+    if (parts.isEmpty) return (type: null, missing: true);
+    if (parts.last.toLowerCase() == firebaseAttributeList) parts.removeLast();
+    if (parts.isEmpty) return (type: null, missing: true);
+    final nodePath = parts.join('/');
+    final typeFuture = rootReference
+        .child('$nodePath/$firebaseAPGType')
+        .once()
+        .timeout(_cameraLookupWait)
+        .then<String?>((event) {
       final value = event.snapshot.value;
       return value is String && value.isNotEmpty ? value : null;
-    } catch (error) {
+    }).catchError((Object error) {
       debugPrint('guide camera taxon type $listPath: $error');
       return null;
-    }
+    });
+    final missingFuture = rootReference
+        .child('$nodePath/$firebaseAttributeCount')
+        .once()
+        .timeout(_cameraLookupWait)
+        .then<bool>((event) {
+      final value = event.snapshot.value;
+      final count = value is int ? value : (value is num ? value.toInt() : 0);
+      return count <= 0;
+    }).catchError((Object error) {
+      debugPrint('guide camera taxon count $listPath: $error');
+      return false;
+    });
+    final type = await typeFuture;
+    final missing = await missingFuture;
+    return (type: type, missing: missing);
   }
 
-  Future<String?> _familyVernacular(String family) async {
+  Future<String?> _familyVernacular(String family, String lang) async {
     try {
-      final lang = contentLanguage(Localizations.localeOf(context));
       final event = await translationsTaxonomyReference
           .child(lang)
           .child(family)

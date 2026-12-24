@@ -6,9 +6,13 @@ import 'dart:ui' show Locale;
 import 'package:abherbs_flutter/person/guide_person.dart';
 import 'package:abherbs_flutter/person/authentication.dart';
 import 'package:abherbs_flutter/data/guide_photo_file.dart';
+import 'package:abherbs_flutter/data/guide_results.dart';
 import 'package:abherbs_flutter/data/utils.dart';
 import 'package:cloud_functions/cloud_functions.dart';
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
+import 'package:flutter/foundation.dart';
+
+const _photoLookupWait = Duration(seconds: 4);
 
 class SearchResult {
   double? confidence;
@@ -148,10 +152,15 @@ Future<PhotoIdentification> identifyPlantPhoto({
     final suggestions = data['suggestions'];
     if (suggestions is List) {
       final catalog = catalogLanguageCode(languageCode);
-      for (final suggestion in suggestions) {
-        if (suggestion == null) continue;
-        results.add(await _readSuggestion(suggestion, catalog));
-      }
+      final valid = [
+        for (final suggestion in suggestions)
+          if (suggestion != null) suggestion,
+      ];
+      results.addAll(
+        await Future.wait(
+          valid.map((suggestion) => _readSuggestion(suggestion, catalog)),
+        ),
+      );
     }
     if (results.isNotEmpty) {
       _saveLabels(results, languageCode);
@@ -203,14 +212,27 @@ double? _asDouble(Object? value) {
 
 Future<SearchResult> _readSuggestion(
   dynamic suggestion,
-  String languageCode,
-) async {
+  String languageCode, {
+  Future<dynamic> Function(String key)? readPhoto,
+  Future<dynamic> Function(String code, String species)? readSpeciesLabel,
+  Future<dynamic> Function(String code, String taxon)? readTaxonNames,
+  Duration timeout = _photoLookupWait,
+}) async {
   final plantName = suggestion['plant_details']['scientific_name'] as String;
-  final event = await rootReference
-      .child(
-        '$firebaseSearchPhoto/${plantName.toLowerCase().replaceAll('.', '')}',
-      )
-      .once();
+  final photoKey = plantName.toLowerCase().replaceAll('.', '');
+  dynamic photoValue;
+  try {
+    photoValue = readPhoto != null
+        ? await readPhoto(photoKey).timeout(timeout)
+        : (await rootReference
+                .child('$firebaseSearchPhoto/$photoKey')
+                .once()
+                .timeout(timeout))
+            .snapshot
+            .value;
+  } catch (error) {
+    debugPrint('photo search $plantName: $error');
+  }
   final result = SearchResult();
   result.labelLatin = plantName;
   result.entityId = suggestion['id'].toString();
@@ -219,24 +241,35 @@ Future<SearchResult> _readSuggestion(
   result.similarImages = suggestion['similar_images'];
   final names = suggestion['plant_details']['common_names'];
   result.commonName = names is List && names.isNotEmpty ? names[0] : "";
-  if (event.snapshot.exists && event.snapshot.value != null) {
-    final value = event.snapshot.value as Map;
-    result.count = value['count'];
-    result.path = value['path'];
+  if (photoValue is Map) {
+    result.count = photoValue['count'];
+    final rawPath = photoValue['path'];
+    if (rawPath is! String || rawPath.isEmpty) return result;
     result.labelInLanguage = '';
-    if (result.path!.contains('/')) {
-      final path = result.path!.substring(0, result.path!.length - 5);
-      result.labelLatin = path.substring(path.lastIndexOf('/') + 1);
+    if (rawPath.contains('/')) {
+      result.path = normalizeGuideListPath(rawPath);
+      final latin = guideListLatin(result.path!);
+      if (latin.isNotEmpty) result.labelLatin = latin;
     } else {
-      result.labelLatin = result.path;
+      result.path = rawPath;
+      result.labelLatin = rawPath;
       final code = getLanguageCode(languageCode);
-      final labelEvent = await translationsReference
-          .child(code)
-          .child(result.labelLatin!)
-          .child(firebaseAttributeLabel)
-          .once();
-      if (labelEvent.snapshot.value != null) {
-        result.labelInLanguage = labelEvent.snapshot.value as String;
+      try {
+        final labelValue = readSpeciesLabel != null
+            ? await readSpeciesLabel(code, result.labelLatin!).timeout(timeout)
+            : (await translationsReference
+                    .child(code)
+                    .child(result.labelLatin!)
+                    .child(firebaseAttributeLabel)
+                    .once()
+                    .timeout(timeout))
+                .snapshot
+                .value;
+        if (labelValue is String) {
+          result.labelInLanguage = labelValue;
+        }
+      } catch (error) {
+        debugPrint('photo species label ${result.labelLatin}: $error');
       }
       return result;
     }
@@ -244,17 +277,45 @@ Future<SearchResult> _readSuggestion(
       result.labelInLanguage = translationCache[result.labelLatin];
       return result;
     }
-    final taxonEvent = await translationsTaxonomyReference
-        .child(languageCode)
-        .child(result.labelLatin!)
-        .once();
-    final taxon = taxonEvent.snapshot.value;
-    if (taxon is List && taxon.isNotEmpty) {
-      translationCache[result.labelLatin!] = taxon[0];
-      result.labelInLanguage = taxon[0];
+    try {
+      final taxon = readTaxonNames != null
+          ? await readTaxonNames(languageCode, result.labelLatin!)
+              .timeout(timeout)
+          : (await translationsTaxonomyReference
+                  .child(languageCode)
+                  .child(result.labelLatin!)
+                  .once()
+                  .timeout(timeout))
+              .snapshot
+              .value;
+      if (taxon is List && taxon.isNotEmpty) {
+        translationCache[result.labelLatin!] = taxon[0];
+        result.labelInLanguage = taxon[0];
+      }
+    } catch (error) {
+      debugPrint('photo taxon name ${result.labelLatin}: $error');
     }
   }
   return result;
+}
+
+@visibleForTesting
+Future<SearchResult> debugReadPhotoSuggestion(
+  dynamic suggestion,
+  String languageCode, {
+  Future<dynamic> Function(String key)? readPhoto,
+  Future<dynamic> Function(String code, String species)? readSpeciesLabel,
+  Future<dynamic> Function(String code, String taxon)? readTaxonNames,
+  Duration timeout = _photoLookupWait,
+}) {
+  return _readSuggestion(
+    suggestion,
+    languageCode,
+    readPhoto: readPhoto,
+    readSpeciesLabel: readSpeciesLabel,
+    readTaxonNames: readTaxonNames,
+    timeout: timeout,
+  );
 }
 
 void _saveLabels(List<SearchResult> results, String languageCode) {

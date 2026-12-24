@@ -578,10 +578,23 @@ Future<String?> _loadSharedTaxonPath(
   if (await (phoneOnly ?? _bookOnPhoneOnly)()) {
     return _taxonPathFromApg(name, fromApg, readApg: readApg);
   }
-  final fromIndex =
-      await _taxonPathFromPhoto(name, fromPhoto, readPhoto: readPhoto);
-  if (fromIndex != null) return fromIndex;
-  return _taxonPathFromApg(name, fromApg, readApg: readApg);
+  Object? photoError;
+  StackTrace? photoStack;
+  try {
+    final fromIndex =
+        await _taxonPathFromPhoto(name, fromPhoto, readPhoto: readPhoto);
+    if (fromIndex != null) return fromIndex;
+  } catch (error, stackTrace) {
+    debugPrint('guide taxon link: $error');
+    photoError = error;
+    photoStack = stackTrace;
+  }
+  final fromTree = await _taxonPathFromApg(name, fromApg, readApg: readApg);
+  if (fromTree != null) return fromTree;
+  if (photoError != null) {
+    Error.throwWithStackTrace(photoError, photoStack!);
+  }
+  return null;
 }
 
 Future<String?> _taxonPathFromPhoto(
@@ -591,20 +604,15 @@ Future<String?> _taxonPathFromPhoto(
 }) async {
   final key = _taxonPhotoKey(name);
   if (key == null) return null;
-  try {
-    final value = readPhoto != null
-        ? await readPhoto(key)
-        : (await rootReference
-                .child(firebaseSearchPhoto)
-                .child(key)
-                .get()
-                .timeout(_guideBookWait))
-            .value;
-    return fromPhoto(value, name);
-  } catch (error) {
-    debugPrint('guide taxon link: $error');
-    return null;
-  }
+  final value = readPhoto != null
+      ? await readPhoto(key)
+      : (await rootReference
+              .child(firebaseSearchPhoto)
+              .child(key)
+              .get()
+              .timeout(_guideBookWait))
+          .value;
+  return fromPhoto(value, name);
 }
 
 Future<String?> _taxonPathFromApg(

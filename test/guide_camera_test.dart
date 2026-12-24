@@ -37,6 +37,55 @@ void main() {
     expect(catalogLanguageCode('pt'), 'pt');
   });
 
+  test('photo suggestion lookups time out and trim spaced list paths', () async {
+    final suggestion = {
+      'id': 42,
+      'probability': 0.9,
+      'plant_details': {
+        'scientific_name': 'Aloe vera',
+        'common_names': ['Aloe'],
+      },
+      'similar_images': const [],
+    };
+    final timedOutPhoto = await debugReadPhotoSuggestion(
+      suggestion,
+      'en',
+      timeout: const Duration(milliseconds: 20),
+      readPhoto: (_) => Completer<dynamic>().future,
+    );
+    expect(timedOutPhoto.labelLatin, 'Aloe vera');
+    expect(timedOutPhoto.path, isNull);
+
+    final spacedList = await debugReadPhotoSuggestion(
+      suggestion,
+      'en',
+      timeout: const Duration(milliseconds: 20),
+      readPhoto: (_) async => {
+        'count': 1,
+        'path':
+            'APG IV_v3/Eukaryota/Asparagales/Asphodelaceae /Asphodeloideae/Aloe/list',
+      },
+      readTaxonNames: (_, __) => Completer<dynamic>().future,
+    );
+    expect(
+      spacedList.path,
+      'APG IV_v3/Eukaryota/Asparagales/Asphodelaceae/Asphodeloideae/Aloe/list',
+    );
+    expect(spacedList.labelLatin, 'Aloe');
+    expect(spacedList.labelInLanguage, '');
+
+    final timedOutSpecies = await debugReadPhotoSuggestion(
+      suggestion,
+      'en',
+      timeout: const Duration(milliseconds: 20),
+      readPhoto: (_) async => {'count': 1, 'path': 'Bellis perennis'},
+      readSpeciesLabel: (_, __) => Completer<dynamic>().future,
+    );
+    expect(timedOutSpecies.path, 'Bellis perennis');
+    expect(timedOutSpecies.labelLatin, 'Bellis perennis');
+    expect(timedOutSpecies.labelInLanguage, '');
+  });
+
   test('location is asked once, then remembered', () async {
     expect(
       guideCameraPlace(
@@ -376,6 +425,25 @@ void main() {
         ),
       ]).rank,
       GuideTaxonRank.genus,
+    );
+    expect(
+      guideCameraOutcome(const [
+        GuideCameraHit(
+          latin: 'Liriodendron',
+          path: 'Magnoliaceae/Liriodendroidae/Liriodendron/list',
+          familyLatin: 'Magnoliaceae',
+        ),
+      ]).rank,
+      GuideTaxonRank.genus,
+    );
+    expect(
+      guideCameraOutcome(const [
+        GuideCameraHit(
+          latin: 'Asphodelaceae',
+          path: 'APG IV_v3/Asparagales/Asphodelaceae /list',
+        ),
+      ]).rank,
+      GuideTaxonRank.family,
     );
     expect(
       guideCameraOutcome(const [

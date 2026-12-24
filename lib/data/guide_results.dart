@@ -280,14 +280,23 @@ String? guideTaxonShareUrl(
   }
 }
 
+/// Trims each segment of an APG list path so trailing spaces in `search_photo`
+/// (such as `Asphodelaceae `) match the live `APG IV_v3` node.
+String normalizeGuideListPath(String listPath) {
+  return [
+    for (final part in listPath.split('/'))
+      if (part.trim().isNotEmpty) part.trim(),
+  ].join('/');
+}
+
 /// Latin name at the end of an APG list path (`…/Bellis/list`).
 String guideListLatin(String listPath) {
   final parts = [
     for (final part in listPath.split('/'))
-      if (part.isNotEmpty) part,
+      if (part.trim().isNotEmpty) part.trim(),
   ];
   if (parts.isEmpty) return '';
-  if (parts.last == firebaseAttributeList && parts.length >= 2) {
+  if (parts.last.toLowerCase() == firebaseAttributeList && parts.length >= 2) {
     return parts[parts.length - 2];
   }
   return parts.last;

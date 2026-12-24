@@ -446,6 +446,7 @@ GuideTaxonRank? guideTaxonRankFromApgType(Object? value) {
 
 bool _isSupragenericSuffix(String lower) =>
     lower.endsWith('oideae') ||
+    lower.endsWith('oidae') ||
     lower.endsWith('eae') ||
     lower.endsWith('inae');
 

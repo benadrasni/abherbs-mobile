@@ -331,6 +331,46 @@ void main() {
       throwsException,
     );
     await expectLater(
+      loadGuideGenusListPath(
+        'Bellis',
+        phoneOnly: () async => false,
+        readPhoto: (_) async => throw Exception('offline'),
+        readApg: () async => {'Eukaryota': {'type': 'Regnum'}},
+      ),
+      throwsException,
+    );
+    expect(
+      await loadGuideGenusListPath(
+        'Bellis',
+        phoneOnly: () async => false,
+        readPhoto: (_) async => throw Exception('offline'),
+        readApg: () async => {
+          'Eukaryota': {
+            'type': 'Regnum',
+            'Asteraceae': {
+              'type': 'Familia',
+              'list': {'0': 1},
+              'Bellis': {
+                'type': 'Genus',
+                'list': {'0': 1},
+              },
+            },
+          },
+        },
+      ),
+      'APG IV_v3/Eukaryota/Asteraceae/Bellis/list',
+    );
+    expect(
+      genusListPathFromPhoto(
+        {
+          'path':
+              'APG IV_v3/Eukaryota/Asparagales/Asphodelaceae /Asphodeloideae/Aloe/list',
+        },
+        'Aloe',
+      ),
+      'APG IV_v3/Eukaryota/Asparagales/Asphodelaceae/Asphodeloideae/Aloe/list',
+    );
+    await expectLater(
       loadGuideFamilyListPath(
         'Asteraceae',
         phoneOnly: () async => true,

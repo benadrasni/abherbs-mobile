@@ -130,11 +130,11 @@ String? _apgListPath(String path, String name) {
   if (!path.startsWith('$firebaseAPGIV/')) return null;
   final parts = [
     for (final part in path.split('/'))
-      if (part.isNotEmpty) part,
+      if (part.trim().isNotEmpty) part.trim(),
   ];
   if (parts.length < 3 || parts.last != firebaseAttributeList) return null;
   if (parts[parts.length - 2].toLowerCase() != wanted) return null;
-  return path;
+  return parts.join('/');
 }
 
 bool _sharedLinkLanguage(String code) {
