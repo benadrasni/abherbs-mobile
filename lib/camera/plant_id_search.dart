@@ -16,7 +16,6 @@ const _photoLookupWait = Duration(seconds: 4);
 
 class SearchResult {
   double? confidence;
-  int? count;
   String? entityId;
   String? labelInLanguage;
   String? labelLatin;
@@ -242,7 +241,6 @@ Future<SearchResult> _readSuggestion(
   final names = suggestion['plant_details']['common_names'];
   result.commonName = names is List && names.isNotEmpty ? names[0] : "";
   if (photoValue is Map) {
-    result.count = photoValue['count'];
     final rawPath = photoValue['path'];
     if (rawPath is! String || rawPath.isEmpty) return result;
     result.labelInLanguage = '';
